@@ -8,6 +8,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from engine import HERE, Engine
+from navigation import StepKeys
 from board import chain_text, decision
 from prerelease import MissingCards, show_missing
 from preview import Browser
@@ -65,6 +66,7 @@ def read_save(path, engine, bots):
 class Panel:
     def __init__(self, root):
         self.root = root
+        self.step_keys = StepKeys()
         self.engine = Engine(GAME)
         self.bots = bot_list(GAME)
         self.loop = asyncio.new_event_loop()
@@ -273,6 +275,7 @@ class Panel:
     def tick(self):
         self.loop.call_soon(self.loop.stop)
         self.loop.run_forever()
+        self.step_keys.poll(self)
         busy = self.session and not self.session.ready and self.task and not self.task.done()
         self.root.after(1 if busy else 8, self.tick)
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from engine import HERE, Engine
+from navigation import StepKeys
 from clientdir import table_window
 from board import chain_text, decision
 from prerelease import MissingCards, show_missing
@@ -66,6 +67,7 @@ def read_save(path, engine, bots):
 class Panel:
     def __init__(self, root):
         self.root = root
+        self.step_keys = StepKeys()
         if not (GAME.parent / "ygopro/WindBot/WindBot.exe").exists():
             raise FileNotFoundError("未找到同级 ygopro 文件夹内的 WindBot，请保留原版 YGOPro。")
         self.engine = Engine(GAME)
@@ -305,6 +307,7 @@ class Panel:
     def tick(self):
         self.loop.call_soon(self.loop.stop)
         self.loop.run_forever()
+        self.step_keys.poll(self)
         busy = self.session and not self.session.ready and self.task and not self.task.done()
         playing = self.session and not self.session.ended
         delay = 8 if playing else 32

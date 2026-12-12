@@ -6,13 +6,13 @@
 
 **先看你平时打开的游戏主程序叫什么，再下载对应的一行。** 三个包各自独立。如果只玩 MyCard 版 MDPro3，只需下载第三行的插件，但仍需保留 YGOPro 的 AI 文件。
 
-| 我玩的游戏 | v1.1.1 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
+| 我玩的游戏 | v1.1.2 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
 | --- | --- | --- | --- | --- |
-| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.1/YGOPro-DuelPractice-v1.1.1-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
-| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.1/YGOPro2-DuelPractice-v1.1.1-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
-| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.1/MDPro3-MyCard-DuelPractice-v1.1.1-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
+| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.2/YGOPro-DuelPractice-v1.1.2-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
+| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.2/YGOPro2-DuelPractice-v1.1.2-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
+| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.2/MDPro3-MyCard-DuelPractice-v1.1.2-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
 
-也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.1)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
+也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.2)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
 
 [安装前准备](#prepare) · [解压到哪里](#install) · [第一次练习](#practice) · [练习手坑](#ash) · [回退与存档](#steps) · [更新与排错](#help)
 
@@ -112,6 +112,7 @@ D:\Games\
 <a id="steps"></a>
 ## 6. 回退、跳步、存档和录像
 
+- **方向键快捷操作**　在练习牌桌或控制面板按 **←** 回到上一步，按 **→** 前往下一步。按住可连续移动，松开即停。输入跳转步数时方向键仍用于移动光标。
 - **上一步 / 下一步**　在已经记录的选择点之间移动。步骤从 0 开始，选卡、选位置和连锁都可能单独占一步。「下一步」只能前往已记录的后续步骤。
 - **找某个场面**　点「局面预览…」，搜索卡名、卡号或阶段，也可以把范围切到「墓地」「连锁」或「本步变化」。单击一行先看双方手牌、场上、墓地、除外、额外卡组和 LP。双击该行才会跳转。已知步数也可以直接输入并点「跳转」。
 - **从这里继续**　跳转后会暂停。点此按钮才恢复操作。出现新的选择时，原路线后面的记录可能被覆盖。想留两个分支，请先存档，再把新路线另存为不同文件名。
