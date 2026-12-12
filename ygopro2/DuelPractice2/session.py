@@ -9,6 +9,7 @@ from pathlib import Path
 from board import ChainState, active_links, describe, field_links
 from clientdir import prepare_bot, client_directory
 from engine import HERE
+from prerelease import MissingCards
 from recording import names_packet, frame, save_replay
 
 from perspective import mirror, mirror_answer
@@ -32,8 +33,9 @@ def player_deck(path, engine):
 
 
 def split_deck(cards, engine):
-    if any(x not in engine.cards for x in cards):
-        raise ValueError("卡组包含当前卡库中找不到的卡片。")
+    missing = set(cards).difference(engine.cards)
+    if missing:
+        raise MissingCards(missing)
     main = [x for x in cards if x not in engine.extra]
     extra = [x for x in cards if x in engine.extra]
     if not (5 <= len(main) <= 60 and len(extra) <= 15):
@@ -279,7 +281,7 @@ class Session:
                 HERE / "BotHost.exe",
                 bot_id,
                 str(p),
-                str(game / "cdb/cards.cdb"),
+                str(e.release.database),
                 *extra_args,
             ],
             game.parent / "ygopro/WindBot",

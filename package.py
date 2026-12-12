@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parent
 NATIVE = ROOT / 'native'
 DIST = ROOT / 'dist'
 CSC = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-VERSION = 'v1.1.0'
+VERSION = 'v1.1.1'
 MODULES = ('board', 'clientdir', 'engine', 'hands', 'panel', 'perspective',
-           'preview', 'recording', 'session')
+           'preview', 'recording', 'session', 'prerelease')
 
 
 def compile_cs(source, output, reference, target='exe'):

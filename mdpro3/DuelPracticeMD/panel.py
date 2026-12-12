@@ -10,6 +10,7 @@ from tkinter import filedialog, messagebox, ttk
 from engine import HERE, Engine
 from clientdir import table_window
 from board import chain_text, decision
+from prerelease import MissingCards, show_missing
 from preview import Browser
 from hands import HandPicker, bot_deck
 from session import Session, bot_list, new_game, player_deck, validate
@@ -244,6 +245,8 @@ class Panel:
                 self.only_chosen[i].get(key, False),
                 self.hand_totals[i].get(key, 5),
             )
+        except MissingCards as exc:
+            show_missing(self.root, GAME, "无法选择起手", exc)
         except Exception as exc:
             messagebox.showerror("无法选择起手", str(exc))
 
@@ -470,6 +473,8 @@ class Panel:
                 self.session.paused = False
                 if isinstance(exc, BaseExceptionGroup):
                     exc = exc.exceptions[0]
+                if isinstance(exc, MissingCards):
+                    show_missing(self.root, GAME, "无法载入卡组", exc)
                 self.status.set(
                     "练习已中断。"
                     + (str(exc) or type(exc).__name__)
@@ -497,6 +502,8 @@ class Panel:
                 doc["other_name"] = self.other.get()
             if self.replace_ok():
                 self.start(doc)
+        except MissingCards as exc:
+            show_missing(self.root, GAME, "无法开始练习", exc)
         except Exception as exc:
             messagebox.showerror("无法开始练习", str(exc))
 
@@ -585,6 +592,8 @@ class Panel:
                 doc = read_save(path, self.engine, self.bots)
                 if self.replace_ok():
                     self.start(doc, doc["cursor"])
+            except MissingCards as exc:
+                show_missing(self.root, GAME, "读取失败", exc)
             except Exception as exc:
                 messagebox.showerror("读取失败", str(exc))
 

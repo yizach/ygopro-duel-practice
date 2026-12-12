@@ -161,26 +161,24 @@ class HandPicker(tk.Toplevel):
         if key not in self.photos:
             result = None
             if Image:
-                for folder in ("expansions/pics", "Picture/Art", "Picture/Art2"):
-                    for ext in ("jpg", "png", "webp"):
-                        try:
-                            with Image.open(self.engine.game / folder / f"{c}.{ext}") as img:
-                                img.thumbnail((int(h * 0.73), h), Image.Resampling.LANCZOS)
-                                result = ImageTk.PhotoImage(img, master=self)
-                            break
-                        except OSError:
-                            pass
-                    if result:
+                folders = [self.engine.game / name for name in ('expansions/pics', 'Picture/Art', 'Picture/Art2')]
+                for source in self.engine.release.image_sources(c, folders):
+                    try:
+                        with Image.open(source) as img:
+                            img.thumbnail((int(h * 0.73), h), Image.Resampling.LANCZOS)
+                            result = ImageTk.PhotoImage(img, master=self)
                         break
+                    except OSError:
+                        pass
             self.photos[key] = result
         return self.photos[key] or ""
 
     def filter(self, *_):
-        q = self.search.get().strip().casefold().replace(" ", "")
+        q = self.search.get().strip().casefold().replace(" ", "").replace("皮纳", "皮呐")
         self.matches = [
             c
             for c in self.counts
-            if q in self.engine.names[c].casefold().replace(" ", "") or q in f"{c:08d}"
+            if q in self.engine.names[c].casefold().replace(" ", "").replace("皮纳", "皮呐") or q in f"{c:08d}"
         ]
         self.page = 0
         self.render()

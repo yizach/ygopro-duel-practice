@@ -4,6 +4,8 @@ import os
 import sqlite3
 import struct
 from pathlib import Path
+from contextlib import closing
+from prerelease import Prerelease
 
 HERE = Path(__file__).resolve().parent
 CARD = C.CFUNCTYPE(C.c_uint32, C.c_uint32, C.c_void_p)
@@ -19,41 +21,41 @@ class Engine:
         self.names = {}
         self.details = {}
         self.effects = {}
-        for path in [game / "cards.cdb", *sorted((game / "expansions").glob("*.cdb"))]:
-            with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
-                fields = {row[1].lower() for row in db.execute("pragma table_info(texts)")}
-                slots = [f"str{i}" if f"str{i}" in fields else "NULL" for i in range(1, 17)]
-                for code, name, desc, *labels in db.execute("select id,name,desc," + ",".join(slots) + " from texts"):
-                    self.effects[code] = labels
-                    self.names[code] = name or str(code)
-                    self.details[code] = desc or ""
-                for code, alias, sets, typ, atk, defense, level, race, attribute in db.execute(
-                    "select id,alias,setcode,type,atk,def,level,race,attribute from datas"
-                ):
-                    groups = [(sets >> i) & 65535 for i in (0, 16, 32, 48)]
-                    groups = [x for x in groups if x]
-                    if code in (8512558, 55088578):
-                        groups = [0x8F, 0x54, 0x59, 0x82, 0x13A]
-                    rule = 0
-                    if code == 5405695 or (alias and not typ & 0x4000 and abs(code - alias) >= 20):
-                        rule, alias = alias, 0
-                    link = defense if typ & 0x4000000 else 0
-                    self.cards[code] = [
-                        code,
-                        alias,
-                        *groups,
-                        *([0] * (16 - len(groups))),
-                        typ,
-                        level & 255,
-                        attribute,
-                        race,
-                        atk,
-                        0 if link else defense,
-                        (level >> 24) & 255,
-                        (level >> 16) & 255,
-                        link,
-                        rule,
-                    ]
+        self.release = Prerelease(game / "cards.cdb", game / "expansions", HERE)
+        with closing(sqlite3.connect(self.release.database.as_uri() + "?mode=ro", uri=True)) as db:
+            fields = {row[1].lower() for row in db.execute("pragma table_info(texts)")}
+            slots = [f"str{i}" if f"str{i}" in fields else "NULL" for i in range(1, 17)]
+            for code, name, desc, *labels in db.execute("select id,name,desc," + ",".join(slots) + " from texts"):
+                self.effects[code] = labels
+                self.names[code] = name or str(code)
+                self.details[code] = desc or ""
+            for code, alias, sets, typ, atk, defense, level, race, attribute in db.execute(
+                "select id,alias,setcode,type,atk,def,level,race,attribute from datas"
+            ):
+                groups = [(sets >> i) & 65535 for i in (0, 16, 32, 48)]
+                groups = [x for x in groups if x]
+                if code in (8512558, 55088578):
+                    groups = [0x8F, 0x54, 0x59, 0x82, 0x13A]
+                rule = 0
+                if code == 5405695 or (alias and not typ & 0x4000 and abs(code - alias) >= 20):
+                    rule, alias = alias, 0
+                link = defense if typ & 0x4000000 else 0
+                self.cards[code] = [
+                    code,
+                    alias,
+                    *groups,
+                    *([0] * (16 - len(groups))),
+                    typ,
+                    level & 255,
+                    attribute,
+                    race,
+                    atk,
+                    0 if link else defense,
+                    (level >> 24) & 255,
+                    (level >> 16) & 255,
+                    link,
+                    rule,
+                ]
         for row in self.cards.values():
             if row[1] in self.cards and not row[-1] and not row[18] & 0x4000:
                 row[-1] = self.cards[row[1]][-1]
@@ -90,6 +92,7 @@ class Engine:
         self.card_cb = CARD(self.read)
         self.send_cb = SEND(lambda p, b, n: self.messages.append((p, C.string_at(b, n))))
         self.log_cb = LOG(self.log)
+        self.release.bind(self.lib)
         self.lib.set_card_reader(self.card_cb)
         self.lib.set_message_handler(self.log_cb)
         self.duel = None

@@ -9,6 +9,7 @@ from pathlib import Path
 from board import ChainState, active_links, describe, field_links
 from clientdir import prepare_bot, client_directory, table_window
 from engine import HERE
+from prerelease import MissingCards
 from recording import names_packet, frame, save_replay
 
 from perspective import mirror, mirror_answer
@@ -34,9 +35,9 @@ def player_deck(path, engine):
 def split_deck(cards, engine):
     # MDPro3 decks may still contain prerelease IDs after the official release.
     cards = [engine.official_ids.get(code, code) for code in cards]
-    missing = sorted(set(cards).difference(engine.cards))
+    missing = set(cards).difference(engine.cards)
     if missing:
-        raise ValueError("当前卡库找不到卡号 " + "、".join(map(str, missing[:6])))
+        raise MissingCards(missing)
     main = [x for x in cards if x not in engine.extra]
     extra = [x for x in cards if x in engine.extra]
     if not (5 <= len(main) <= 60 and len(extra) <= 15):
@@ -298,7 +299,7 @@ class Session:
                 HERE / "BotHost.exe",
                 bot_id,
                 str(p),
-                str(game / "Data/locales/zh-CN/cards.cdb"),
+                str(e.release.database),
                 *extra_args,
             ],
             game.parent / "ygopro/WindBot",
