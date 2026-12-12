@@ -6,8 +6,8 @@ import subprocess
 import time
 from pathlib import Path
 
-from board import describe
-from clientdir import client_directory
+from board import ChainState, active_links, describe, field_links
+from clientdir import prepare_bot, client_directory
 from engine import HERE
 from recording import names_packet, frame, save_replay
 
@@ -197,6 +197,7 @@ class Session:
         self.turns = []
         self.hints = [None, None]
         self.events = [None, None]
+        self.chain_state = ChainState()
         self.view_seat = doc["human"]
         self.takeover = False
         self.reveal = False
@@ -242,6 +243,7 @@ class Session:
         human = self.doc["human"]
         ai = 1 - human
         ui, bot = self.peers[human], self.peers[ai]
+        prepare_bot(self.engine.game)
         async with asyncio.TaskGroup() as jobs:
             connect = None if self.reset_window else jobs.create_task(self.start_ui(ui))
             await self.prepare_game(bot)
@@ -386,6 +388,7 @@ class Session:
             self.reset_window = False
         self.view_seat = seat
         _, packets = self.engine.view(seat, image)
+        links = active_links(field_links(packets[0]), self.chain_state)
         for body in packets:
             self.send_view(body)
             if body[0] == 162:
@@ -393,8 +396,26 @@ class Session:
                 for turn in self.turns:
                     self.send_view(turn)
         self.reveal_hand()
-        if self.events[seat]:
+        if links:
+            for index, link in enumerate(links, 1):
+                self.send_view(b"\x46" + link + bytes([index]))
+            code = int.from_bytes(links[-1][:4], "little")
+            name = self.engine.names.get(code, str(code))
+            # BinaryReader.ReadString uses a 7-bit encoded UTF-8 byte count.
+            action = "结算中" if self.chain_state.solving else "发动时"
+            text = f"C{len(links)}「{name}」{action}".encode()
+            size = len(text)
+            prefix = bytearray()
+            while size >= 128:
+                prefix.append((size & 127) | 128)
+                size >>= 7
+            prefix.append(size)
+            ui.send(1, bytes([237]) + prefix + text)
+        elif self.events[seat]:
             self.send_view(self.events[seat])
+        elif self.phase:
+            event = {1: 20, 2: 21, 4: 22, 256: 22, 512: 26}.get(self.phase, 24)
+            self.send_view(struct.pack("<BBBI", 2, 1, seat, event))
         self.send_view(self.hints[seat] or struct.pack("<BBBI", 2, 3, seat, 0))
         ui.send(1, b"\xef")
         ui.send(24, struct.pack("<BxH", human, 0))
@@ -509,6 +530,7 @@ class Session:
         self.phase = self.boards[step].phase
         self.hints = list(hints)
         self.events = list(events)
+        self.chain_state = self.boards[step].state
         seat = human if actor == 2 or delegate else actor
         if preview:
             seat = 1 - actor
@@ -635,6 +657,10 @@ class Session:
             )
             redraw = opening or fast_phase
             for seat, body in msgs:
+                if seat == human and 70 <= body[0] <= 74:
+                    self.chain_state = self.chain_state.advance(body)
+                if body[0] in (40, 41, 53, 54, 55, 60, 61, 62, 63, 64, 65, 70, 71, 74, 90, 91, 92, 100, 110):
+                    self.events[seat] = None
                 if seat == human and body[0] == 40:
                     self.turns.append(body)
                     self.phase = 0
@@ -678,7 +704,7 @@ class Session:
                 await self.bot_sync(112, step)
                 previous = self.snapshots.get(step - 1)
                 image = e.capture(previous[0] if previous else None)
-                self.boards[step] = describe(e, image, human, self.phase, self.boards.get(step - 1))
+                self.boards[step] = describe(e, image, human, self.phase, self.boards.get(step - 1), self.chain_state)
                 self.snapshots[step] = (
                     image,
                     actor,

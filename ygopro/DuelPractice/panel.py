@@ -8,6 +8,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from engine import HERE, Engine
+from board import chain_text, decision
 from preview import Browser
 from hands import HandPicker, bot_deck
 from session import Session, bot_list, new_game, player_deck, validate
@@ -332,18 +333,12 @@ class Panel:
             snapshot = self.session.snapshots[self.last]
             prompt = snapshot[2]
             if self.session.live_actor != 2 and prompt and prompt[0] in CHOICES:
-                choice = CHOICES[prompt[0]]
-                if prompt[0] == 16 and prompt[2] == 0:
-                    choice = "无可发动的连锁"
-                if self.on_opponent() and prompt[0] == 16 and prompt[2]:
-                    ids = [
-                        int.from_bytes(prompt[14 + 14 * i : 18 + 14 * i], "little")
-                        for i in range(prompt[2])
-                    ]
-                    choice += " · " + "、".join(
-                        dict.fromkeys(self.engine.names.get(c, str(c)) for c in ids)
-                    )
-                status = f"回合 {len(snapshot[4])} · {choice}"
+                board = self.session.boards[self.last]
+                label, options = decision(board, self.engine, prompt, CHOICES[prompt[0]],
+                                          not self.on_opponent() or self.session.takeover, brief=True)
+                choice = label + (" · " + options if options else "")
+                top = chain_text(board, self.engine, brief=True)
+                status = f"回合 {len(snapshot[4])} · " + (top + "\n" if top else "") + choice
                 if self.session.paused:
                     status += "　点击「从这里继续」出牌"
         self.status.set(status)

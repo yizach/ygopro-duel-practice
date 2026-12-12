@@ -1,0 +1,27 @@
+﻿YGOPro 人机决斗练习  v1.1.0  |  Windows 64 位
+
+第一次安装
+1. 先启动一次原版游戏，确认能用自己的卡组，然后退出游戏。
+2. 在资源管理器中打开含 ygopro.exe 的文件夹。确认这里有 bot.conf 和 WindBot\WindBot.exe。
+3. 安装带 Tcl/Tk 的 64 位 Python 3.11 至 3.14 和 .NET Framework 4.x。
+   Python 下载页 https://www.python.org/downloads/windows/
+   如需选牌卡图，可在命令提示符运行 python -m pip install Pillow
+4. 右键压缩包，点「全部解压」。把解压后的「人机决斗练习.exe」和整个 DuelPractice 文件夹一起复制到第 2 步的目录。
+   这三个项目应该并排显示，注意不要多套一层与压缩包同名的文件夹。
+
+   ygopro.exe
+   人机决斗练习.exe
+   DuelPractice\panel.py
+
+5. 双击「人机决斗练习.exe」。看到「我的卡组」「AI 对手」「先后手」就说明练习面板已打开。
+   如果是升级，请先保存练习、关闭面板并备份 DuelPractice\saves，再合并文件夹、替换同名插件文件。
+
+第一次练习
+1. 选自己的卡组、AI 对手和先后手。第一次可以先用默认起手，点「开始新练习」。
+2. 想练单卡展开，先点「我方起手」，搜索卡名，点击卡图，勾选「只抽已选，不随机补齐」，再点「确定」。
+3. 想自己控制手坑，给「对手起手」指定一张对手卡组中有的手坑，并在出牌前勾选「接管对手操作」。
+4. 轮到你选择时，点面板的「上一步」或「局面预览…」，找到想回去的时点，点「从这里继续」。
+5. 改选会覆盖后面的旧路线。请先「保存此步」，用「读取存档」继续练习。对局结束可另外保存录像。
+
+更详细的操作请打开 DuelPractice\使用说明.txt
+图文目录与排错指南 https://github.com/yizach/ygopro-duel-practice#readme

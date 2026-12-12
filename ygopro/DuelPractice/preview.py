@@ -1,5 +1,6 @@
 """The step browser only reads descriptions. Jumping is a separate, explicit action."""
 
+from board import chain_text, decision
 from collections import Counter
 from dataclasses import dataclass
 import tkinter as tk
@@ -91,10 +92,19 @@ def changes(board, prev, name):
                     lines.append(f"{who}{zone} {count:+}")
             if side.deck != old.deck:
                 lines.append(f"{who}卡组 {side.deck - old.deck:+}")
-    if board.chain != prev.chain and board.chain:
-        lines.append(f"连锁 {len(board.chain)} · {name(board.chain[-1][1])}")
-    if not lines and prev.chain and not board.chain:
+    if prev.chain and (not board.chain or board.state.serial != prev.state.serial):
         lines.append("连锁结束")
+    same = prev.state.serial == board.state.serial
+    old = len(prev.chain) if same else 0
+    if same and len(board.chain) < old:
+        lines.append("已处理 " + "、".join(f"C{i}" for i in range(old, len(board.chain), -1)))
+    for i in range(old, len(board.chain)):
+        action = "发动中" if board.state.pending == i + 1 else "加入连锁"
+        lines.append(f"C{i+1} {action} · {name(board.chain[i][1])}")
+    if board.state.solving and board.state != prev.state:
+        lines.append(f"C{board.state.solving} 结算中")
+    elif same and prev.state.pending and not board.state.pending and len(board.chain) == old and old:
+        lines.append(f"C{old} 已加入连锁")
     return lines
 
 
@@ -110,7 +120,7 @@ class Entry:
     changed: bool
 
 
-def entry(session, n, board, previous, choices):
+def entry(session, n, board, previous, choices, show_hand=False, show_hidden=False):
     names = session.engine.names
 
     def name(code):
@@ -120,15 +130,17 @@ def entry(session, n, board, previous, choices):
     turn = WHO[turns[-1][1] ^ session.doc["human"]] if turns else ""
     phase = PHASES.get(board.phase, "")
     choice = "决斗结束"
+    chain = chain_text(board, session.engine)
     if actor in (0, 1):
-        choice = choices.get(prompt[0], "选择操作")
-        if prompt[0] == 16 and not prompt[2]:
-            choice = "无可发动的连锁"
-        choice = WHO[actor ^ session.doc["human"]] + " · " + choice
+        other = actor ^ session.doc["human"]
+        # Candidate cards are private until activation. Both visibility switches
+        # are required to list the opponent's unannounced responses.
+        label, options = decision(board, session.engine, prompt, choices.get(prompt[0], "选择操作"),
+                                  not other or (show_hand and show_hidden))
+        choice = WHO[other] + " · " + label
+        if options:
+            chain += ("\n" if chain else "") + f"{WHO[other]}{label} · {options}"
     title = f"第 {n} 步    {turn}回合 {len(turns)}    {phase}    {choice}"
-    chain = " → ".join(
-        f"C{i} {WHO[seat]} · {name(code)}" for i, (seat, code) in enumerate(board.chain, 1)
-    )
     changed_codes = set()
 
     def changed_name(code):
@@ -165,7 +177,7 @@ def entry(session, n, board, previous, choices):
         title,
         f"{len(turns)} {phase.split(' ')[0]}",
         delta[0] if delta else choice,
-        "　".join(d for d in delta if not chain or not d.startswith("连锁 ")),
+        detail,
         chain,
         board,
         index,
@@ -344,7 +356,7 @@ class Browser(tk.Toplevel):
         prev = None
         for n, raw in self.session.boards.items():
             board = raw.visible(self.hand.get(), self.hidden.get())
-            self.entries[n] = entry(self.session, n, board, prev, self.choices)
+            self.entries[n] = entry(self.session, n, board, prev, self.choices, self.hand.get(), self.hidden.get())
             last_in_turn[len(self.session.snapshots[n][4])] = n
             prev = board
         self.ends = set(last_in_turn.values())
@@ -430,7 +442,7 @@ class Browser(tk.Toplevel):
         if r:
             note = r.detail or "与上一步相比，区域内的卡片和 LP 没有变化。"
             if r.chain:
-                note = "连锁  " + r.chain + ("\n" + r.detail if r.detail else "")
+                note = r.chain + ("\n" + r.detail if r.detail else "")
             if self.mode.get() == "各回合末步":
                 note = "本回合最后记录的一步  ·  " + note
         self.info.insert("end", note)

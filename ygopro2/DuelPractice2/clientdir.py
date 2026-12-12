@@ -19,6 +19,19 @@ def refresh(src, dst):
         shutil.copy2(src, dst)
 
 
+def prepare_bot(game):
+    # BotHost loads SQLite before its first connection. The game table
+    # and AI can start concurrently only after this directory is available.
+    source = game.parent / "ygopro/WindBot/x64"
+    target = HERE / "x64"
+    if not (target / "sqlite3.dll").is_file():
+        if not (source / "sqlite3.dll").is_file():
+            raise FileNotFoundError(f"缺少 {source / 'sqlite3.dll'}，请检查 YGOPro 的 WindBot 安装。")
+        if target.exists():
+            raise FileNotFoundError(f"请检查练习目录下的 {target} 是否指向 WindBot 的 x64 文件夹。")
+        _winapi.CreateJunction(str(source), str(target))
+
+
 def client_directory(game):
     dest = HERE / "table"
     dest.mkdir(exist_ok=True)
@@ -49,7 +62,6 @@ def client_directory(game):
             refresh(f, dest / "config" / f.name)
     config = (game / "config/config.conf").read_text(encoding="utf-8-sig")
     (dest / "config/config.conf").write_text(config, encoding="utf-8")
-    link(game.parent / "ygopro/WindBot/x64", HERE / "x64")
     src = game / "YGOPro2_Data"
     data = dest / src.name
     managed = data / "Managed"

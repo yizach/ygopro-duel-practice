@@ -209,6 +209,31 @@ class PracticeView {
             match(238,begin);
             self();put(il.Create(OpCodes.Ldfld,flag));put(il.Create(OpCodes.Brfalse,normal));
             match(239,end);
+            // A snapshot may move an activated card into a hidden zone. Rebuild
+            // its link without setting the face of the destination card.
+            var logical=Method("logicalizeMessage").Body;
+            var filter=logical.GetILProcessor();
+            var firstCard=logical.Instructions.First(i=>i.Operand==Field("cardsInChain"));
+            var face=firstCard.Previous.Previous;
+            if(!(face.Operand is MethodReference) || ((MethodReference)face.Operand).Name!="set_code")
+                throw new InvalidOperationException("Unrecognized chain handler");
+            filter.InsertBefore(face,filter.Create(OpCodes.Ldarg_0));
+            filter.InsertBefore(face,filter.Create(OpCodes.Ldfld,flag));
+            filter.InsertBefore(face,filter.Create(OpCodes.Brfalse,face));
+            filter.InsertBefore(face,filter.Create(OpCodes.Pop));
+            filter.InsertBefore(face,filter.Create(OpCodes.Pop));
+            filter.InsertBefore(face,filter.Create(OpCodes.Br,face.Next));
+            var process=il.Create(OpCodes.Nop);
+            put(il.Create(OpCodes.Ldarg_1));put(il.Create(OpCodes.Ldfld,code));
+            number(237);put(il.Create(OpCodes.Bne_Un,process));
+            self();
+            put(il.Create(OpCodes.Ldarg_1));
+            put(il.Create(OpCodes.Ldfld,mod.GetType("Package").Fields.Single(f=>f.Name=="Data")));
+            put(il.Create(OpCodes.Ldfld,mod.GetType("BinaryMaster").Fields.Single(f=>f.Name=="reader")));
+            put(il.Create(OpCodes.Callvirt,mod.ImportReference(typeof(BinaryReader).GetMethod("ReadString",Type.EmptyTypes))));
+            put(il.Create(OpCodes.Stfld,Field("ES_hint")));
+            put(il.Create(OpCodes.Br,done));
+            put(process);
             // Apply the complete snapshot on Unity's main thread. Use logical phase/turn
             // updates, without replaying phase banners or previous player inputs.
             self();put(il.Create(OpCodes.Ldarg_1));put(il.Create(OpCodes.Call,Method("logicalizeMessage")));
@@ -239,6 +264,7 @@ class PracticeView {
             }
             call("clearResponse");
             call("clearChainEnd");
+            call("logicalClearChain");
             call("hideCaculator");
             put(il.Create(OpCodes.Br,done));
             put(end);

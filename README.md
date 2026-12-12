@@ -1,33 +1,134 @@
-# YGOPro / YGOPro2 人机决斗练习
+# YGOPro、YGOPro2 和 MDPro3 人机决斗练习
 
-在本机人机对局里练习展开、试探手坑和比较不同路线。可以回到任意已记录的选择，接管对手，再从那里继续出牌。
+在本机练习单卡展开、比较不同路线，或亲自决定对手什么时候交手坑。可以随时回到已记录的选择点，查看双方局面，再换一种打法。仅用于练习面板创建的本机人机对局。
 
-## 下载安装
+## 1. 下载适合自己游戏的插件
 
-在 [Releases](https://github.com/yizach/ygopro-duel-practice/releases) 下载与客户端对应的 `win64.zip`。解压后，`人机决斗练习.exe` 应与游戏主程序位于同一目录。
+**先看你平时打开的游戏主程序叫什么，再下载对应的一行。** 三个包各自独立。如果只玩 MyCard 版 MDPro3，只需下载第三行的插件，但仍需保留 YGOPro 的 AI 文件。
 
-| 客户端 | 下载 v1.0.0 | 解压位置 | 操作说明 |
-| --- | --- | --- | --- |
-| YGOPro | [YGOPro 练习插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.0.0/YGOPro-DuelPractice-v1.0.0-win64.zip) | 含 `ygopro.exe` 和 `WindBot` 的文件夹 | [YGOPro 使用说明](ygopro/DuelPractice/使用说明.txt) |
-| YGOPro2 | [YGOPro2 练习插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.0.0/YGOPro2-DuelPractice-v1.0.0-win64.zip) | 含 `YGOPro2.exe` 的文件夹 | [YGOPro2 使用说明](ygopro2/DuelPractice2/使用说明.txt) |
+| 我玩的游戏 | v1.1.0 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
+| --- | --- | --- | --- | --- |
+| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.0/YGOPro-DuelPractice-v1.1.0-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
+| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.0/YGOPro2-DuelPractice-v1.1.0-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
+| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.0/MDPro3-MyCard-DuelPractice-v1.1.0-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
 
-需要 Windows x64、.NET Framework 4.x 和带 Tk 的 64 位 Python 3.11～3.14。选择起手时要看卡图，请在对应的 Python 环境执行 `python -m pip install Pillow`。游戏、卡库、卡片脚本、卡组和 WindBot 由本机客户端提供。
+也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.0)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
 
-YGOPro2 会读取同级 `ygopro` 文件夹中的 `WindBot` 和 `bot.conf`。例如 `游戏\ygopro2\YGOPro2.exe` 对应 `游戏\ygopro\WindBot\WindBot.exe`。首次启动会在 `DuelPractice2\table` 创建练习牌桌，客户端更新后可能需要重新适配。
+[安装前准备](#prepare) · [解压到哪里](#install) · [第一次练习](#practice) · [练习手坑](#ash) · [回退与存档](#steps) · [更新与排错](#help)
 
-## 练习一次灰流丽的发动时机
+<a id="prepare"></a>
+## 2. 安装前准备
 
-1. 双击 `人机决斗练习.exe`，选择自己的卡组和带灰流丽的 AI 卡组。
-2. 打开「我方起手」，选一张展开初动，勾选「只抽已选，不随机补齐」。在「对手起手」搜索并加入灰流丽。双方可独立设置起手数量及是否补齐。
-3. 勾选「接管对手操作」，点击「开始新练习」。我方发动可被灰流丽无效的效果后，在对手视角决定是否连锁。随时可交还 AI。
-4. 先走完一条路线，点「保存此步」。打开「局面预览」，按卡名、阶段或区域找到之前的连锁，跳转后点「从这里继续」，尝试另一个时机。改变选择会覆盖之后的步骤，想比较两条路线时请分别存档。
+1. **先准备游戏。** 使用 64 位 Windows。插件包不含游戏、卡库、卡组或 AI。先启动一次原版游戏，确认能打开卡组编辑器，保存至少一个卡组，再退出游戏。
+2. **确认有 WindBot。** 在 `ygopro` 文件夹里查找 `bot.conf` 和 `WindBot\WindBot.exe`，保留配套卡组。使用 YGOPro2 或 MDPro3 时，`ygopro` 要和所用客户端放在同一层。缺少时请先通过 MyCard 安装带 WindBot 的 YGOPro。
+3. **安装运行环境。** 需要 .NET Framework 4.x 和带 Tcl/Tk 的 64 位 Python 3.11 至 3.14。还没装 Python 时，可从 [Python 官方 Windows 下载页](https://www.python.org/downloads/windows/) 选择这个范围内的 **Windows installer (64-bit)**。保留 Tcl/Tk 和 pip 组件，安装器如有 **Add python.exe to PATH** 选项，建议勾选。
+4. **想在自选起手时看卡图**，按 `Win + R`，输入 `cmd`，回车，在黑色窗口里执行 `python -m pip install Pillow`。没有 Pillow 仍可按卡名或卡号选牌。图片来自本机游戏资源。
 
-## 步骤、视角与录像
+<details>
+<summary>已经装过 Python，如何确认能用？</summary>
 
-- 「上一步」「下一步」直接恢复本局内存快照。首次读取 `.ygostep` 时会重建快照，长对局需要更多时间。卡库、脚本和 AI 版本会影响旧档兼容性。
-- 「局面预览」可对照双方手牌、场上卡片、墓地、除外、额外卡组、LP 和连锁。用「切换视角」暂停查看另一侧。
-- 「显示对手手牌」默认关闭。打开后仅改变本机画面，决斗中的公开状态和卡片效果仍按规则处理。插件只用于练习面板创建的本机对局。
-- 对局结束或确认投降后可保存最终路线的录像。YGOPro 使用 `.yrp`，双方起手数量不同时还需保留 `single` 中配套的 `DP_*.inc`。YGOPro2 使用 `.yrp3d`。录像位于对应客户端的 `replay` 文件夹。
+打开命令提示符，复制下面这一行并回车。
+
+```bat
+python -c "import sys,struct,tkinter; print(sys.version.split()[0], struct.calcsize('P')*8, 'Tk OK')"
+```
+
+如果看到类似 `3.12.8 64 Tk OK`，说明这个 Python 是 64 位，具备图形界面组件。若提示找不到 `python`，可以将命令开头的 `python` 换成 `py` 再试。安装了多个版本时，请让 Pillow 和启动器使用同一套 Python。
+
+</details>
+
+<a id="install"></a>
+## 3. 解压和启动
+
+1. 找到游戏安装目录。桌面有游戏快捷方式时，可以右键选择「打开文件所在的位置」。如果只看到 MyCard 启动器，请继续找到具体游戏的文件夹。
+2. 右键下载的 ZIP，选择「全部解压」。进入解压后的文件夹，找到 **`人机决斗练习.exe` 和旁边的整个插件文件夹**。两项一起复制到游戏主程序所在的位置。不要隔着压缩包运行，也不要只复制一个 EXE。
+3. 对照下图检查层级。以 `D:\Games` 为例，盘符和上级目录可以不同。只装自己用的客户端即可，第二、第三种都需要图中的 `ygopro` 目录提供 AI。
+
+```text
+D:\Games\
+├─ ygopro\
+│  ├─ ygopro.exe
+│  ├─ bot.conf
+│  ├─ WindBot\
+│  │  └─ WindBot.exe
+│  ├─ 人机决斗练习.exe     ← 使用 YGOPro 插件时加到这里
+│  └─ DuelPractice\
+│     └─ panel.py
+├─ ygopro2\
+│  ├─ YGOPro2.exe
+│  ├─ 人机决斗练习.exe     ← 使用 YGOPro2 插件时加到这里
+│  └─ DuelPractice2\
+│     └─ panel.py
+└─ mdpro3\
+   ├─ MDPro3.exe
+   ├─ 人机决斗练习.exe     ← 使用 MDPro3（MyCard 版）插件时加到这里
+   └─ DuelPracticeMD\
+      └─ panel.py
+```
+
+4. **双击游戏目录中的 `人机决斗练习.exe`。** 如果看见「我的卡组」「AI 对手」「先后手」，就已打开练习面板。以后练习都从这里进。三个启动器同名，请分别放进各自的游戏目录。
+
+> **MDPro3 用户**　当前适配 MyCard 版，使用 `Data\locales\zh-CN\cards.cdb` 中文卡库。打开面板时会在后台加载牌桌，这时就能选卡组和起手。首次启动或机械硬盘读取资源时可能需要多等一会儿。结算并选择是否保存录像后会回到面板，下一局可复用牌桌。关闭面板才会退出后台牌桌。
+
+<a id="practice"></a>
+## 4. 先开一局，再试自选起手
+
+第一次可以先选好「我的卡组」「AI 对手」和「我方先攻」，直接点「开始新练习」。保留练习面板，可以勾选「面板置顶」。如果只看得到游戏，按 `Alt + Tab` 切回面板。
+
+想固定起手时，在**开始新练习之前**点「我方起手」或「对手起手」。输入卡名或卡号，左键点选，右键减少一张，选完点「确定」。两边可以分别设置。
+
+| 想练什么 | 怎么设置 |
+| --- | --- |
+| 随机起手 | 点「全随机」再点「确定」，默认发 5 张 |
+| 只用一张初动 | 选 1 张，勾选「只抽已选，不随机补齐」 |
+| 固定一张，再随机一张 | 把起手张数设为 2，选 1 张，取消勾选「只抽已选，不随机补齐」 |
+| 固定两张配合 | 选 2 张，勾选「只抽已选，不随机补齐」 |
+| 对手使用我的另一个卡组 | 「AI 对手」选「P2-自选卡组」，再选「对手卡组」 |
+
+只能选择对应主卡组里实际存在的卡和数量。未发的卡留在卡组里，后攻的正常抽卡仍会发生。
+
+<a id="ash"></a>
+## 5. 让对手自己决定，还是亲手交灰流丽？
+
+| 面板选项 | 实际作用 |
+| --- | --- |
+| 显示对手手牌 | 默认关闭。开启后仅在练习画面显示，不会触发公开手牌的卡片效果 |
+| 切换视角 | 暂停后从另一边看局面。点「从这里继续」回到当前操作方 |
+| 接管对手操作 | 对手有选择时自动切到对手一侧，由你决定怎么操作。点「交还 AI」恢复自动操作 |
+
+**试一次「增援」与「灰流丽」的交手**
+
+1. 我方选一副含「增援」和可检索的 4 星以下战士族怪兽的卡组，选先攻。「我方起手」加入「增援」，勾选「只抽已选，不随机补齐」，点「确定」。
+2. 对手选一副带「灰流丽」的卡组。在「对手起手」里搜「灰流丽」，加入一张，点「确定」。如果搜不到，换一副实际含有它的卡组。
+3. **先勾选「接管对手操作」，再点「开始新练习」。** 我方发动「增援」后，轮到对方选择时，对手会来到牌桌下方。
+4. 此时 `C1` 是已发动的「增援」，「可连锁」列出的灰流丽还没有发动。选它响应后，才会成为 `C2`。如果选择不响应，就可以观察「增援」后续如何结算。
+5. 想比较两条路线，先「保存此步」，再在「局面预览…」找到对手决定是否连锁的那一步，双击跳回，点「从这里继续」，改选另一种操作。
+
+<a id="steps"></a>
+## 6. 回退、跳步、存档和录像
+
+- **上一步 / 下一步**　在已经记录的选择点之间移动。步骤从 0 开始，选卡、选位置和连锁都可能单独占一步。「下一步」只能前往已记录的后续步骤。
+- **找某个场面**　点「局面预览…」，搜索卡名、卡号或阶段，也可以把范围切到「墓地」「连锁」或「本步变化」。单击一行先看双方手牌、场上、墓地、除外、额外卡组和 LP。双击该行才会跳转。已知步数也可以直接输入并点「跳转」。
+- **从这里继续**　跳转后会暂停。点此按钮才恢复操作。出现新的选择时，原路线后面的记录可能被覆盖。想留两个分支，请先存档，再把新路线另存为不同文件名。
+- **下次接着练**　点「保存此步」生成 `.ygostep`，默认保存在对应插件文件夹的 `saves` 里。重新启动面板后点「读取存档」。首次读档需要重建快照，长对局会多等一会儿。
+- **只想回看**　正常结束或投降后，按提示选择保存录像。直接关窗口不会触发结算。录像保留最终路线，放在游戏的 `replay` 文件夹。YGOPro2 和 MDPro3 使用 `.yrp3d`。YGOPro 使用 `.yrp`，双方起手张数不同时还要保留 `single` 里的配套 `DP_*.inc` 文件。
+
+<a id="help"></a>
+## 7. 更新与常见问题
+
+**从旧版升级**　先保存当前练习并关掉面板。备份对应插件文件夹里的 `saves` 和自己另存的 `.ygostep`。按第 3 节重新复制同一客户端的新版文件，合并文件夹并替换同名插件文件。无需替换游戏主程序。插件的 `client`、`table` 和 `x64` 可能连接到游戏原始资源目录，请勿逐层进入清空。
+
+| 遇到的情况 | 先检查这里 |
+| --- | --- |
+| 下载后找不到启动器 | 检查下载的是带 `win64.zip` 的安装包，进入解压后的文件夹查看 |
+| 提示请把插件解压到游戏目录 | 检查游戏 EXE 和练习 EXE 是否并排放置，插件文件夹内能否直接看到 `panel.py` |
+| 提示缺少 Python 或双击没反应 | 按第 2 节检查位数与 Tk。可在插件文件夹地址栏输入 `cmd` 并回车，再运行 `python -X utf8 panel.py` 查看详细提示 |
+| 找不到 AI 或 WindBot | 检查 `ygopro\bot.conf` 和 `ygopro\WindBot\WindBot.exe`。有两个客户端时，按第 3 节核对上级目录 |
+| 我的卡组列表为空 | 在对应游戏里保存一副卡组，检查 `deck` 目录下有 `.ydk` 文件，再重新打开面板 |
+| 选牌只能看到卡名 | 检查本机卡图资源和 Pillow。暂时没有图片时仍能按卡名或卡号选择 |
+| 回退按钮暂时不可用 | 等 AI 操作或结算完成，出现下一个可以选择的时点。请使用练习面板上的按钮 |
+| 旧存档校验失败 | 卡库、脚本和 AI 更新都可能影响旧档兼容性。保留原存档，尽量使用保存时的版本 |
+| 客户端更新后无法生成牌桌 | 重开练习面板让插件重新适配。仍失败时，请附上游戏版本、操作步骤和插件目录中生成的 `prepare.log`（如有）到 [Issues](https://github.com/yizach/ygopro-duel-practice/issues) 反馈 |
 
 ## 从源码构建
 
@@ -39,11 +140,11 @@ python native/build.py
 python package.py --ygopro 'D:\Games\ygopro' --ygopro2 'D:\Games\ygopro2' --cecil 'D:\Tools\Mono.Cecil\lib\net40\Mono.Cecil.dll'
 ```
 
-生成的两个安装包及 `SHA256SUMS.txt` 位于 `dist`。安装包里的 `native-source.zip` 保存对应端的原生代码和启动器源码，完整双端构建请使用本仓库的对应版本。
+生成的三个安装包及 `SHA256SUMS.txt` 位于 `dist`。安装包里的 `native-source.zip` 保存对应端的原生代码和启动器源码，完整构建请使用本仓库的对应版本。
 
 ## 第三方代码与许可
 
 - [moecube/ygopro](https://github.com/moecube/ygopro/tree/b2aaeaf943e2de6dd7d0a61f09599eb1e6a8f7c1) 的网络头文件及决斗消息处理逻辑用于 `native/ygopro/gframe` 和 `native/plugin/bridge.cpp`，后者针对本机练习作了调整。见 [GPL v2](native/ygopro/LICENSE)。
 - [moecube/ygopro-core](https://github.com/moecube/ygopro-core/tree/ba5fb41c07d1141d610e2f852d634a9cd45303ca) 提供决斗内核，见 [MIT 许可](native/ygopro/ocgcore/LICENSE)。
 - Lua 5.4.8 的内存分配适配了局面快照，见 [Lua 许可](native/lua/lua.h)。
-- YGOPro2 包附带 Mono.Cecil 0.11.6，见 [Mono.Cecil 许可](ygopro2/DuelPractice2/Mono.Cecil.LICENSE.txt)。
+- YGOPro2 和 MDPro3（MyCard 版）安装包附带 Mono.Cecil 0.11.6，见 [Mono.Cecil 许可](ygopro2/DuelPractice2/Mono.Cecil.LICENSE.txt)。

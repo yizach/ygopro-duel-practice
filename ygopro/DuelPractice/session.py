@@ -6,8 +6,8 @@ import subprocess
 import time
 from pathlib import Path
 
-from board import describe
-from clientdir import client_directory, dismiss_query
+from board import ChainState, active_links, describe, field_links
+from clientdir import prepare_bot, client_directory, dismiss_query
 from engine import HERE
 from recording import recording, move_saved
 from perspective import canonical_phase, mirror, mirror_answer
@@ -203,6 +203,8 @@ class Session:
         self.turns = []
         self.hints = [None, None]
         self.events = [None, None]
+        self.chain_state = ChainState()
+        self.restored_pending = 0
         self.view_seat = doc["human"]
         self.takeover = False
         self.reveal = False
@@ -238,6 +240,7 @@ class Session:
         if bot_id == "Lucky":
             deck = doc["decks"][ai] or self.custom_deck
             extra_args = [",".join(map(str, deck[0] + deck[1]))]
+        prepare_bot(self.engine.game)
         async with asyncio.TaskGroup() as jobs:
             jobs.create_task(self.start_ui(ui))
             jobs.create_task(
@@ -336,6 +339,12 @@ class Session:
                 self.peers[human].send(1, packet)
 
     def send_view(self, body):
+        # ReloadField already pushed the activating card. A later MSG_CHAINED
+        # for that same choice would push it twice on the classic client.
+        if self.restored_pending and body[0] in (70, 71, 74):
+            pending, self.restored_pending = self.restored_pending, 0
+            if body[0] == 71 and body[1] == pending:
+                return
         human = self.doc["human"]
         self.peers[human].send(1, body if self.view_seat == human else mirror(body))
 
@@ -359,6 +368,11 @@ class Session:
         for packet in self.turns[self.shown_turn :]:
             self.send_view(packet)
         _, packets = self.engine.view(seat, image)
+        raw_links = field_links(packets[0])
+        links = active_links(raw_links, self.chain_state)
+        if len(raw_links) != len(links):
+            header = packets[0][:-(1 + 15 * len(raw_links))]
+            packets[0] = header + bytes([len(links)]) + b"".join(links)
         for body in packets:
             if body[0] == 41:
                 body = canonical_phase(body)
@@ -367,8 +381,13 @@ class Session:
                 self.shown_phase = body
             self.send_view(body)
         self.reveal_hand()
-        if self.events[seat]:
-            self.send_view(self.events[seat])
+        self.restored_pending = self.chain_state.pending if links else 0
+        if not links:
+            if self.events[seat]:
+                self.send_view(self.events[seat])
+            elif self.phase:
+                event = {1: 20, 2: 21, 4: 22, 256: 22, 512: 26}.get(self.phase, 24)
+                self.send_view(struct.pack("<BBBI", 2, 1, seat, event))
         self.send_view(self.hints[seat] or struct.pack("<BBBI", 2, 3, seat, 0))
         if finished:
             self.send_view(finished)
@@ -472,6 +491,7 @@ class Session:
         self.phase = self.boards[step].phase
         self.hints = list(hints)
         self.events = list(events)
+        self.chain_state = self.boards[step].state
         seat = human if actor == 2 or delegate else actor
         if preview:
             seat = 1 - actor
@@ -584,6 +604,10 @@ class Session:
                 if prompt_seat != actor:
                     raise ValueError("选择方与决斗消息不一致。")
             for seat, body in msgs:
+                if seat == human and 70 <= body[0] <= 74:
+                    self.chain_state = self.chain_state.advance(body)
+                if body[0] in (40, 41, 53, 54, 55, 60, 61, 62, 63, 64, 65, 70, 71, 74, 90, 91, 92, 100, 110):
+                    self.events[seat] = None
                 if seat == human and body[0] == 40:
                     self.turns.append(body)
                     self.phase = 0
@@ -629,7 +653,7 @@ class Session:
                 await self.bot_sync(112, step)
                 previous = self.snapshots.get(step - 1)
                 image = e.capture(previous[0] if previous else None)
-                self.boards[step] = describe(e, image, human, self.phase, self.boards.get(step - 1))
+                self.boards[step] = describe(e, image, human, self.phase, self.boards.get(step - 1), self.chain_state)
                 self.snapshots[step] = (
                     image,
                     actor,

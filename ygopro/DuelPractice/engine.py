@@ -18,9 +18,13 @@ class Engine:
         self.cards = {}
         self.names = {}
         self.details = {}
+        self.effects = {}
         for path in [game / "cards.cdb", *sorted((game / "expansions").glob("*.cdb"))]:
             with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
-                for code, name, desc in db.execute("select id,name,desc from texts"):
+                fields = {row[1].lower() for row in db.execute("pragma table_info(texts)")}
+                slots = [f"str{i}" if f"str{i}" in fields else "NULL" for i in range(1, 17)]
+                for code, name, desc, *labels in db.execute("select id,name,desc," + ",".join(slots) + " from texts"):
+                    self.effects[code] = labels
                     self.names[code] = name or str(code)
                     self.details[code] = desc or ""
                 for code, alias, sets, typ, atk, defense, level, race, attribute in db.execute(

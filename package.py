@@ -1,4 +1,4 @@
-"""Build Windows launchers and package both local practice clients."""
+"""Build Windows launchers and package three local practice clients."""
 import argparse
 import hashlib
 import os
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 NATIVE = ROOT / 'native'
 DIST = ROOT / 'dist'
 CSC = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-VERSION = 'v1.0.0'
+VERSION = 'v1.1.0'
 MODULES = ('board', 'clientdir', 'engine', 'hands', 'panel', 'perspective',
            'preview', 'recording', 'session')
 
@@ -30,12 +30,13 @@ def source_archive(output, edition):
                     sources.write(path, path.relative_to(ROOT))
         sources.write(NATIVE / 'build.py', 'native/build.py')
         sources.write(edition / 'Launch.cs', edition.name + '/Launch.cs')
+        sources.write(edition / '安装必读.txt', edition.name + '/安装必读.txt')
         sources.write(ROOT / 'package.py', 'package.py')
         sources.write(ROOT / 'README.md', 'README.md')
 
 
 def package(suffix, stage, args):
-    game = 'YGOPro' + suffix
+    game = 'MDPro3' if suffix == 'MD' else 'YGOPro' + suffix
     folder = 'DuelPractice' + suffix
     edition = ROOT / game.lower()
     plugin = edition / folder
@@ -45,14 +46,18 @@ def package(suffix, stage, args):
     files.extend([plugin / 'botdecks.json', plugin / '使用说明.txt', stage / 'BotHost.exe',
                   NATIVE / 'plugin/practice.dll', stage / 'native-source.zip'])
     source_archive(stage / 'native-source.zip', edition)
-    if suffix == '2':
-        unity = args.ygopro2 / 'YGOPro2_Data/Managed/UnityEngine.CoreModule.dll'
-        compile_cs(plugin / 'PracticeView.cs', stage / 'PracticeView.exe', [args.cecil, unity])
+    if suffix in ('2', 'MD'):
+        references = [args.cecil]
+        if suffix == '2':
+            references.append(args.ygopro2 / 'YGOPro2_Data/Managed/UnityEngine.CoreModule.dll')
+        compile_cs(plugin / 'PracticeView.cs', stage / 'PracticeView.exe', references)
         files.extend([plugin / 'PracticeView.cs', stage / 'PracticeView.exe', args.cecil,
                       plugin / 'Mono.Cecil.LICENSE.txt'])
-    path = stage / f'{game}-DuelPractice-{VERSION}-win64.zip'
+    label = 'MDPro3-MyCard' if suffix == 'MD' else game
+    path = stage / f'{label}-DuelPractice-{VERSION}-win64.zip'
     with ZipFile(path, 'w', ZIP_DEFLATED) as archive:
         archive.write(launcher, launcher.name)
+        archive.write(edition / '安装必读.txt', '安装必读.txt')
         for file in files:
             archive.write(file, f'{folder}/{file.name}')
     return path
@@ -71,7 +76,7 @@ def main():
         stage = Path(temp)
         compile_cs(NATIVE / 'plugin/BotHost.cs', stage / 'BotHost.exe',
                    [args.ygopro / 'WindBot/WindBot.exe'])
-        bundles = [package(suffix, stage, args) for suffix in ('', '2')]
+        bundles = [package(suffix, stage, args) for suffix in ('', '2', 'MD')]
         checksums = stage / 'SHA256SUMS.txt'
         with checksums.open('w', encoding='ascii', newline='\n') as out:
             for bundle in bundles:
