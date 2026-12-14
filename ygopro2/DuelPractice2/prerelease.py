@@ -1,4 +1,4 @@
-"""Load MyCard's local super-pre package without unpacking it over the game."""
+"""Read local YPK and loose expansions without writing to the game database."""
 import ctypes as C
 from contextlib import closing
 import hashlib
@@ -7,10 +7,14 @@ from pathlib import Path
 import re
 import sqlite3
 import tempfile
+import zlib
 from zipfile import BadZipFile, ZipFile
 
 SCRIPT = C.CFUNCTYPE(C.c_void_p, C.c_char_p, C.POINTER(C.c_int))
-CARD_DB = ("test-release.cdb", "test-update.cdb")
+SUPER = "ygopro-super-pre.ypk"
+MB = 1024**2
+PACK_ERRORS = (BadZipFile, OSError, ValueError, RuntimeError, EOFError, zlib.error, sqlite3.Error)
+CARD_SCRIPT = re.compile(r"script/c[0-9]+\.lua")
 LUA = re.compile(r"script/(?:c[0-9]+|constant|procedure|utility)\.lua")
 
 
@@ -23,79 +27,128 @@ def merge(db, addon):
             continue
         if "id" not in available:
             raise ValueError(f"扩展卡库 {table} 缺少卡号")
-        fields = [c for c in columns if c.lower() in available and c.isidentifier()]
+        fields = [c for c in columns if c.isidentifier() and (table == "datas" or c.lower() in available)]
         names = ",".join('"' + c + '"' for c in fields)
-        rows = addon.execute(f"select {names} from {table}")
+        # Some card editors omit optional numeric columns or leave them NULL.
+        select = names
+        if table == "datas":
+            select = ",".join(f'coalesce("{c}",0)' if c.lower() in available else "0" for c in fields)
+        rows = addon.execute(f"select {select} from {table}")
         params = ",".join("?" for _ in fields)
         db.executemany(f"insert or replace into {table} ({names}) values ({params})", rows)
+
+
+def scan_pack(path):
+    databases, scripts, pics = [], {}, {}
+    total = 0
+    official = path.name.casefold() == SUPER
+    with ZipFile(path) as z:
+        for item in z.infolist():
+            name = item.filename.lower()
+            if re.fullmatch(r"(?:cdb/)?[^/\\]+\.cdb", name):
+                if item.file_size > 32 * MB:
+                    raise ValueError("卡库超过 32 MB")
+                databases.append((item.filename, item.CRC, item.file_size))
+            elif re.fullmatch(r"pics/[0-9]{1,10}\.(jpg|png|webp)", name):
+                pics[int(Path(name).stem)] = (path, item.filename)
+            elif CARD_SCRIPT.fullmatch(name) or (official and LUA.fullmatch(name)):
+                # A fan pack may supply card scripts, never replace the core libraries.
+                total += item.file_size
+                if item.file_size >= MB or total > 64 * MB:
+                    raise ValueError("脚本大小超出限制")
+                scripts[name.encode()] = C.create_string_buffer(z.read(item))
+    return sorted(databases), scripts, pics
+
+
+def merge_source(db, path, entries):
+    if not entries:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as addon:
+            merge(db, addon)
+        return
+    with ZipFile(path) as z:
+        for name, crc, size in entries:
+            item = z.getinfo(name)
+            if (item.CRC, item.file_size) != (crc, size):
+                raise ValueError("卡包已改变，请重新打开练习面板")
+            with closing(sqlite3.connect(":memory:")) as addon:
+                addon.deserialize(z.read(item))
+                merge(db, addon)
+
+
+def cache_file(cache, base, sources):
+    # Card authors often repack files in place with the same size and timestamp.
+    identity = [("ypk-v2", base.name, base.stat().st_size, base.stat().st_mtime_ns)]
+    for path, entries in sources.items():
+        identity.append((path.name, entries or (path.stat().st_size, path.stat().st_mtime_ns)))
+    tag = hashlib.sha256(repr(identity).encode()).hexdigest()[:24]
+    return cache / f"{tag}.cdb"
 
 
 class Prerelease:
     def __init__(self, base, expansions, home):
         self.folder = expansions
-        self.pack = expansions / "ygopro-super-pre.ypk"
         self.buffers = {}
         self.pics = {}
+        self.skipped = []
         self.database = base
-        loose = sorted(expansions.glob("*.cdb"))
-        sources = [base, *loose]
-        if self.pack.is_file():
-            sources.append(self.pack)
-        if len(sources) == 1:
-            return
-        # The engine, hand picker and WindBot must all agree on the same IDs.
-        identity = [(f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in sources]
-        tag = hashlib.sha256(repr(identity).encode()).hexdigest()[:24]
-        cache = home / "card-cache"
-        cache.mkdir(exist_ok=True)
-        self.database = cache / f"{tag}.cdb"
-        packed = []
-        if self.pack.is_file():
+        files = sorted((p for p in expansions.glob("*") if p.suffix.lower() in (".cdb", ".ypk")
+                        and p.is_file()), key=lambda p: (p.name.casefold() != SUPER, p.name.casefold()))
+        sources = {p: [] for p in files if p.suffix.lower() == ".cdb"}
+        packs = {}
+        for path in files:
+            if path.suffix.lower() != ".ypk":
+                continue
             try:
-                with ZipFile(self.pack) as z:
-                    total = 0
-                    for item in z.infolist():
-                        name = item.filename
-                        if re.fullmatch(r"pics/[0-9]+\.(jpg|png|webp)", name):
-                            self.pics[int(Path(name).stem)] = name
-                        elif LUA.fullmatch(name):
-                            total += item.file_size
-                            if item.file_size >= 1024**2 or total > 64 * 1024**2:
-                                raise ValueError("超先行脚本大小异常")
-                            self.buffers[name.encode()] = C.create_string_buffer(z.read(item))
-                        elif name in CARD_DB and not self.database.exists():
-                            if item.file_size > 32 * 1024**2:
-                                raise ValueError("超先行卡库大小异常")
-                            packed.append(z.read(item))
-            except (BadZipFile, OSError) as exc:
-                raise ValueError("无法读取 ygopro-super-pre.ypk，请确认超先行包已完整下载，再重新打开练习面板。") from exc
-        if self.database.is_file():
-            return
+                entries, scripts, pics = scan_pack(path)
+            except PACK_ERRORS as exc:
+                self.skipped.append(f"{path.name}  {exc}")
+                continue
+            packs[path] = scripts, pics
+            if entries:
+                sources[path] = entries
+        if sources:
+            self.database = self.build_database(home / "card-cache", base, sources, packs)
+        for scripts, pics in packs.values():
+            self.buffers.update(scripts)
+            self.pics.update(pics)
+
+    def build_database(self, cache, base, sources, packs):
+        # Loose databases first, then super-pre, then custom YPKs by filename.
+        cache.mkdir(exist_ok=True)
+        target = cache_file(cache, base, sources)
+        if target.is_file():
+            return target
         with tempfile.TemporaryDirectory(dir=cache) as tmp:
             path = Path(tmp) / "cards.cdb"
             with closing(sqlite3.connect(path)) as db:
                 with closing(sqlite3.connect(base.as_uri() + "?mode=ro", uri=True)) as main:
                     main.backup(db)
-                with db:
-                    for f in loose:
-                        with closing(sqlite3.connect(f.as_uri() + "?mode=ro", uri=True)) as addon:
-                            merge(db, addon)
-                    # The packed release takes precedence over older loose copies.
-                    for data in packed:
-                        with closing(sqlite3.connect(":memory:")) as addon:
-                            addon.deserialize(data)
-                            merge(db, addon)
-            if not self.database.exists():
-                path.replace(self.database)
+                for source, entries in list(sources.items()):
+                    try:
+                        # Roll back the whole pack if even one database fails.
+                        with db:
+                            merge_source(db, source, entries)
+                    except PACK_ERRORS as exc:
+                        self.skipped.append(f"{source.name}  {exc}")
+                        del sources[source]
+                        packs.pop(source, None)
+            if not sources:
+                return base
+            if self.skipped:
+                target = cache_file(cache, base, sources)
+            if not target.exists():
+                path.replace(target)
+            return target
 
     def image_sources(self, code, folders):
         if code in self.pics:
+            path, name = self.pics[code]
             try:
-                with ZipFile(self.pack) as z:
-                    pic = z.getinfo(self.pics[code])
-                    if pic.file_size <= 16 * 1024**2:
+                with ZipFile(path) as z:
+                    pic = z.getinfo(name)
+                    if pic.file_size <= 16 * MB:
                         yield BytesIO(z.read(pic))
-            except (BadZipFile, OSError, KeyError):
+            except (PACK_ERRORS + (KeyError,)):
                 pass
         for folder in folders:
             for ext in ("jpg", "png", "webp"):
@@ -134,7 +187,7 @@ MIRROR = "https://cdn02.moecube.com/ygopro-super-pre/archive/ygopro-super-pre.yp
 class MissingCards(ValueError):
     def __init__(self, codes):
         self.codes = sorted(set(codes))
-        super().__init__(f"当前卡库缺少 {len(self.codes)} 种卡。请下载或更新超先行卡包。")
+        super().__init__(f"当前卡库缺少 {len(self.codes)} 种卡。请检查同人卡包或超先行卡包。")
 
 
 def show_missing(parent, game, title, error):
@@ -157,13 +210,11 @@ def show_missing(parent, game, title, error):
     line(f"当前卡库缺少 {len(error.codes)} 种卡", font=("Microsoft YaHei UI", 13, "bold"))
     ids = "、".join(map(str, error.codes[:12]))
     line(ids + (" 等" if len(error.codes) > 12 else ""), foreground="#38536a")
-    update = "已有超先行包，可能需要更新。" if (folder / "ygopro-super-pre.ypk").is_file() else "这些卡可能是尚未收录的先行卡。"
-    line(update + "如果是新卡，请按下面的步骤操作。")
-    line("1. 下载超先行包。若其他客户端已有新版，也可以直接复制。")
-    line("2. 把 ygopro-super-pre.ypk 放入下方目录，保留原文件名，无需解压。")
+    line("同人卡请向制卡作者获取对应的 .ypk 文件，超先行包不含这些卡。")
+    line("超先行卡请下载或更新 ygopro-super-pre.ypk。")
+    line("点「打开扩展目录」，放入所需的 .ypk，无需解压。")
     line(str(folder), foreground="#155d80")
-    line("3. 保存当前练习，关闭并重新打开练习面板，再选择卡组。")
-    line("若仍缺卡，请核对卡号，或确认卡组是否用了其他自定义扩展。", foreground="#555555")
+    line("保存练习并关闭面板，重新打开后再选卡组。若仍缺卡，请核对卡号。")
 
     def open_folder():
         try:

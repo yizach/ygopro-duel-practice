@@ -11,15 +11,15 @@ ROOT = Path(__file__).resolve().parent
 NATIVE = ROOT / 'native'
 DIST = ROOT / 'dist'
 CSC = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-VERSION = 'v1.1.2'
+VERSION = 'v1.1.3'
 MODULES = ('board', 'clientdir', 'engine', 'hands', 'navigation', 'panel', 'perspective',
            'preview', 'recording', 'session', 'prerelease')
 
 
-def compile_cs(source, output, reference, target='exe'):
+def compile_cs(source, output, reference, target='exe', extra=()):
     subprocess.run([CSC, '/nologo', '/optimize+', '/platform:x64', '/codepage:65001',
                     f'/target:{target}', f'/out:{output}',
-                    *[f'/reference:{item}' for item in reference], source], check=True)
+                    *[f'/reference:{item}' for item in reference], source, *extra], check=True)
 
 
 def source_archive(output, edition):
@@ -50,7 +50,8 @@ def package(suffix, stage, args):
         references = [args.cecil]
         if suffix == '2':
             references.append(args.ygopro2 / 'YGOPro2_Data/Managed/UnityEngine.CoreModule.dll')
-        compile_cs(plugin / 'PracticeView.cs', stage / 'PracticeView.exe', references)
+        compile_cs(plugin / 'PracticeView.cs', stage / 'PracticeView.exe', references,
+                   extra=[NATIVE / 'plugin/PracticeCardFields.cs'])
         files.extend([plugin / 'PracticeView.cs', stage / 'PracticeView.exe', args.cecil,
                       plugin / 'Mono.Cecil.LICENSE.txt'])
     label = 'MDPro3-MyCard' if suffix == 'MD' else game
@@ -58,6 +59,7 @@ def package(suffix, stage, args):
     with ZipFile(path, 'w', ZIP_DEFLATED) as archive:
         archive.write(launcher, launcher.name)
         archive.write(edition / '安装必读.txt', '安装必读.txt')
+        archive.write(ROOT / 'CHANGELOG.md', '更新日志.md')
         for file in files:
             archive.write(file, f'{folder}/{file.name}')
     return path

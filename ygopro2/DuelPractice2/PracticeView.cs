@@ -295,6 +295,7 @@ class PracticeView {
             }
             OptimizeField(mod);
             FixPortraits(mod);
+            PracticeCardFields.Apply(mod, "YGOSharp.Card");
             mod.Write(dest);
         }
     }

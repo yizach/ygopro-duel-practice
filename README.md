@@ -2,17 +2,19 @@
 
 在本机练习单卡展开、比较不同路线，或亲自决定对手什么时候交手坑。可以随时回到已记录的选择点，查看双方局面，再换一种打法。仅用于练习面板创建的本机人机对局。
 
+**v1.1.3 已支持多个同人卡包与自写 Lua 效果。** [详细更新日志](CHANGELOG.md) · [同人卡安装与制卡说明](#custom)
+
 ## 1. 下载适合自己游戏的插件
 
 **先看你平时打开的游戏主程序叫什么，再下载对应的一行。** 三个包各自独立。如果只玩 MyCard 版 MDPro3，只需下载第三行的插件，但仍需保留 YGOPro 的 AI 文件。
 
-| 我玩的游戏 | v1.1.2 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
+| 我玩的游戏 | v1.1.3 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
 | --- | --- | --- | --- | --- |
-| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.2/YGOPro-DuelPractice-v1.1.2-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
-| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.2/YGOPro2-DuelPractice-v1.1.2-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
-| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.2/MDPro3-MyCard-DuelPractice-v1.1.2-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
+| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.3/YGOPro-DuelPractice-v1.1.3-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
+| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.3/YGOPro2-DuelPractice-v1.1.3-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
+| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.3/MDPro3-MyCard-DuelPractice-v1.1.3-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
 
-也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.2)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
+也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.3)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
 
 [安装前准备](#prepare) · [解压到哪里](#install) · [第一次练习](#practice) · [练习手坑](#ash) · [回退与存档](#steps) · [更新与排错](#help)
 
@@ -75,8 +77,43 @@ D:\Games\
 
 **使用超先行卡**　已有卡包时，把 `ygopro-super-pre.ypk` 原样放进所用游戏的 `expansions` 文件夹（MDPro3 里叫 `Expansions`），无需解压。三个客户端可以各放一份。重新打开面板后，练习插件和 WindBot 使用同一份合并卡库，更新卡包也请重开面板。安装包不含卡包本身。
 
-选择起手、开局或读档时如有缺卡，窗口会列出缺失卡号。点击「下载超先行包」或「备用下载」后，再点「打开扩展目录」放入文件。插件不会自动下载。自选起手时可搜「皮呐」「皮纳」或卡号，额外卡组的卡不会列在起手里。
+选择起手、开局或读档时如有缺卡，窗口会列出缺失卡号。超先行卡可点「下载超先行包」或「备用下载」。同人卡请向作者索取对应卡包。点「打开扩展目录」放入文件，插件不会自动下载。自选起手时可搜「皮呐」「皮纳」或卡号。
 
+<a id="custom"></a>
+### 使用同人卡与自制脚本
+
+**卡包和卡组分开放。** 以一套名为「星光」的自制卡为例，插件安装包需要解压，作者给的 `.ypk` 保持原样即可。
+
+| 游戏 | 卡包放在游戏目录下 | 卡组放在游戏目录下 |
+| --- | --- | --- |
+| YGOPro、YGOPro2 | `expansions/星光.ypk` | `deck/星光.ydk` |
+| MDPro3（MyCard 版） | `Expansions/星光.ypk` | `Deck/星光.ydk` |
+
+1. 如果作者只给了卡包，放好后在游戏中组一副包含自制卡的卡组并保存。`.ydk` 只记录卡号，不能单独提供新卡数据或效果。
+2. 关闭并重新打开「人机决斗练习.exe」，选中这副卡组，点「我方起手」，搜索卡名或卡号。选一张卡并勾选「只抽已选，不随机补齐」，即可练单卡展开。对手起手也可单独指定。
+3. 多个不同名称的 `.ypk` 可与超先行包共存。不要保留卡号冲突的旧包。替换卡包或脚本后重开面板。旧存档建议配合保存时的卡包版本使用。
+
+### 制卡作者如何打包
+
+示例卡号为 `199876123`。用 ZIP 格式压缩以下内容，再把文件扩展名改成 `.ypk`。打开包后应直接看到卡库、script 和 pics，避免外面多套一层文件夹。
+
+```text
+我的同人卡.ypk
+├─ mycards.cdb
+├─ script/
+│  └─ c199876123.lua
+└─ pics/
+   └─ 199876123.jpg
+```
+
+- 使用标准 YGOPro SQLite 卡库，`datas` 存属性、种类和攻守等数据，`texts` 存名称、效果说明和提示。两表的 id、卡组卡号、脚本和卡图文件名必须对应。不同卡包请用不同的卡号和卡库文件名。
+- 调试时可直接将上述三项放进游戏扩展目录。改动或移除文件后，关闭并重新打开练习面板。不要同时留着同一张卡的新旧版本。
+- 自定义包支持当前练习内核能执行的 `script/c卡号.lua`。依赖其他内核专用接口、外部模块或替换全局脚本库的卡包可能需要作者适配。请只使用可信来源的脚本。
+- 每个包内单份卡库最多 32 MB，单份脚本需小于 1 MB，每包脚本总计最多 64 MB。起手面板按需读取 JPG、PNG、WebP 卡图，单图上限 16 MB。为兼容三个牌桌，建议使用 JPG。
+
+[缺卡、卡图和效果排查](CHANGELOG.md#如何排查)
+
+### 开始练习
 
 第一次可以先选好「我的卡组」「AI 对手」和「我方先攻」，直接点「开始新练习」。保留练习面板，可以勾选「面板置顶」。如果只看得到游戏，按 `Alt + Tab` 切回面板。
 

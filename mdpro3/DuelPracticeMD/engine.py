@@ -33,6 +33,7 @@ class Engine:
             for code, alias, sets, typ, atk, defense, level, race, attribute in db.execute(
                 "select id,alias,setcode,type,atk,def,level,race,attribute from datas"
             ):
+                self.names.setdefault(code, str(code))
                 groups = [(sets >> i) & 65535 for i in (0, 16, 32, 48)]
                 groups = [x for x in groups if x]
                 if code in (8512558, 55088578):

@@ -83,6 +83,8 @@ def client_directory(game):
             # Some random animated sleeves render magenta on restored boards.
             # Keep specific selections and use stock sleeves for random slots.
             config = f.read_text(encoding="utf-8-sig")
+            # Only the private practice table needs the same expansions as the engine.
+            config = re.sub(r"(?m)^Expansions->0$", "Expansions->1", config)
             # Avoid simultaneous video decoders and disk seeks on rapid rewinds.
             config = re.sub(r"(?m)^VideoCard->1$", "VideoCard->0", config)
             for seat, sleeve in enumerate((1070001, 1070002)):

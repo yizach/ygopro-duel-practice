@@ -421,6 +421,7 @@ static class PracticeView {
                 var send = Method(tcp, "CtosMessage_Surrender");
                 var sent = surrender.Body.Instructions.Single(i => i.Operand == send);
                 surrender.Body.GetILProcessor().InsertAfter(sent, Instruction.Create(OpCodes.Ret));
+                PracticeCardFields.Apply(mod, "MDPro3.Duel.YGOSharp.Card");
                 mod.Write(args[1]);
             }
         }

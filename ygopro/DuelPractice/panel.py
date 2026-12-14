@@ -68,6 +68,14 @@ class Panel:
         self.root = root
         self.step_keys = StepKeys()
         self.engine = Engine(GAME)
+        skipped = self.engine.release.skipped
+        if skipped:
+            messagebox.showwarning(
+                "部分扩展未加载",
+                "以下文件无法读取，练习已跳过。请检查文件后重开面板。\n\n"
+                + "\n".join(skipped[:8]) + (f"\n共 {len(skipped)} 个文件" if len(skipped) > 8 else ""),
+                parent=root,
+            )
         self.bots = bot_list(GAME)
         self.loop = asyncio.new_event_loop()
         self.task = self.session = self.doc = None
