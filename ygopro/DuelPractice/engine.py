@@ -60,6 +60,7 @@ class Engine:
         for row in self.cards.values():
             if row[1] in self.cards and not row[-1] and not row[18] & 0x4000:
                 row[-1] = self.cards[row[1]][-1]
+        self.tokens = {code for code, row in self.cards.items() if row[18] & 0x4000}
         self.extra = {code for code, row in self.cards.items() if row[18] & 0x4802040}
         self.cards = {
             code: struct.pack("<II16HIIIIiiIIII", *row) for code, row in self.cards.items()
@@ -78,6 +79,7 @@ class Engine:
             ("arena_address", [], ptr),
             ("arena_used", [], C.c_size_t),
             ("route_state", [C.c_int], C.c_int),
+            ("practice_insert", [C.c_uint32, C.c_int, C.c_int], C.c_int),
             ("practice_view", [C.c_int], C.c_int),
             ("practice_bind", [ptr, SEND], None),
             ("query_field_info", [ptr, ptr], C.c_int),

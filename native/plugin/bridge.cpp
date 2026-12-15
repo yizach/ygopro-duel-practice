@@ -1021,6 +1021,51 @@ extern "C" __declspec(dllexport) int route_state(int restore) {
     if(restore>=0) host.wait=host.last_response=restore;
     return host.last_response;
 }
+
+// Insert at a recorded decision without a draw, search or other game event.
+// Rebuild free command lists from their parent processor, never replay actions.
+// Other prompts own a fixed candidate list (e.g. a resolving target selection).
+extern "C" __declspec(dllexport) int practice_insert(uint32_t code, int seat, int zone) {
+    if (!host.pduel || !code || (seat != 0 && seat != 1)
+        || (zone != LOCATION_HAND && zone != LOCATION_DECK && zone != LOCATION_EXTRA))
+        return -1;
+    auto* d = reinterpret_cast<duel*>(host.pduel);
+    auto* f = d->game_field;
+    auto& core = f->core;
+    auto& p = f->player[seat];
+    if (core.units.empty() || !core.subunits.empty()) return -1;
+    size_t count = zone == LOCATION_HAND ? p.list_hand.size() :
+                   zone == LOCATION_DECK ? p.list_main.size() : p.list_extra.size();
+    if (count >= 100) return -1;
+    auto* c = d->new_card(code);
+    if (c->is_extra_deck_monster() != (zone == LOCATION_EXTRA)) return -1;
+    c->owner = seat;
+    auto shuffle = core.shuffle_hand_check[seat];
+    f->add_card(seat, c, zone, 0);
+    core.shuffle_hand_check[seat] = shuffle;
+    if (c->current.location != zone) return -1;
+    c->current.position = POS_FACEDOWN_DEFENSE;
+    c->enable_field_effect(true);
+    f->adjust_instant();
+    int result = c->current.sequence;
+    if (core.units.size() > 1) {
+        auto it = core.units.begin();
+        auto selection = it->type;
+        ++it;
+        bool commands = it->step == 1 &&
+            ((selection == PROCESSOR_SELECT_IDLECMD && it->type == PROCESSOR_IDLE_COMMAND)
+            || (selection == PROCESSOR_SELECT_BATTLECMD && it->type == PROCESSOR_BATTLE_COMMAND));
+        bool quick = selection == PROCESSOR_SELECT_CHAIN && it->type == PROCESSOR_QUICK_EFFECT
+            && it->step == 3 && core.ignition_priority_chains.empty();
+        if (commands || quick) {
+            if (quick) core.select_chains.clear();
+            it->step = quick ? 2 : 0;
+            core.units.pop_front();
+            result |= 256;
+        }
+    }
+    return result;
+}
 extern "C" __declspec(dllexport) int practice_view(int human) {
     auto* game=reinterpret_cast<duel*>(host.pduel)->game_field;
     std::array<uint8_t, SIZE_QUERY_BUFFER> b;

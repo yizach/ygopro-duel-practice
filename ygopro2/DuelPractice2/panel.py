@@ -7,12 +7,13 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+import additions
 from engine import HERE, Engine
 from navigation import StepKeys
 from board import chain_text, decision
 from prerelease import MissingCards, show_missing
 from preview import Browser
-from hands import HandPicker, bot_deck
+from hands import AddCard, HandPicker, bot_deck
 from session import Session, bot_list, new_game, player_deck, validate
 
 GAME = HERE.parent
@@ -134,7 +135,8 @@ class Panel:
             text="面板置顶",
             variable=self.pin,
             command=lambda: root.attributes("-topmost", self.pin.get()),
-        ).grid(row=6, column=2, columnspan=2)
+        ).grid(row=6, column=2)
+        self.add = button(6, 3, "临时加卡…", self.add_card)
         ttk.Separator(f).grid(row=7, column=0, columnspan=4, sticky="ew", pady=(8, 7))
         self.show_hand = tk.BooleanVar(value=False)
         self.manual = tk.BooleanVar(value=False)
@@ -349,6 +351,7 @@ class Panel:
             (self.live, self.session and self.session.paused),
             (self.mark, active),
             (self.browse, can_browse),
+            (self.add, can_browse and self.session.live_actor in (0, 1)),
         ]:
             b.configure(state="normal" if enabled else "disabled")
 
@@ -376,6 +379,9 @@ class Panel:
                 choice = label + (" · " + options if options else "")
                 top = chain_text(board, self.engine, brief=True)
                 status = f"回合 {len(snapshot[4])} · " + (top + "\n" if top else "") + choice
+                added = additions.label(self.session, self.last)
+                if added:
+                    status = added + "\n" + status
                 if self.session.paused:
                     status += "　点击「从这里继续」出牌"
         self.status.set(status)
@@ -491,7 +497,11 @@ class Panel:
         except ValueError:
             self.status.set("请输入已经记录的步数。")
 
-    def goto(self, step, auto=False, delegate=False, preview=False):
+    def add_card(self):
+        if self.last is not None and self.session.ready and self.session.live_actor in (0, 1):
+            self.adder = AddCard(self)
+
+    def goto(self, step, auto=False, delegate=False, preview=False, edit=None):
         if self.doc and self.session.ended and step in self.session.snapshots:
             # The previous table and AI have both exited. Reopen the selected
             # checkpoint just as for a portable save, without touching disk.
@@ -508,9 +518,13 @@ class Panel:
 
             async def restore():
                 try:
-                    await self.session.cached(step, auto=auto, delegate=delegate, preview=preview)
+                    await self.session.cached(step, auto=auto, delegate=delegate, preview=preview, edit=edit)
                 except asyncio.CancelledError:
                     raise
+                except additions.CannotInsert as exc:
+                    self.session.ready = True
+                    self.root.after_idle(self.goto, step)
+                    self.root.after_idle(messagebox.showwarning, "未加卡，已保留原局面", str(exc))
                 except Exception as exc:
                     self.session.close()
                     self.session.ready = False

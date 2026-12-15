@@ -2,19 +2,19 @@
 
 在本机练习单卡展开、比较不同路线，或亲自决定对手什么时候交手坑。可以随时回到已记录的选择点，查看双方局面，再换一种打法。仅用于练习面板创建的本机人机对局。
 
-**v1.1.3 已支持多个同人卡包与自写 Lua 效果。** [详细更新日志](CHANGELOG.md) · [同人卡安装与制卡说明](#custom)
+**v1.1.4 支持对局中临时加卡。** [详细更新日志](CHANGELOG.md) · [临时加卡](#add-card) · [同人卡安装与制卡说明](#custom)
 
 ## 1. 下载适合自己游戏的插件
 
 **先看你平时打开的游戏主程序叫什么，再下载对应的一行。** 三个包各自独立。如果只玩 MyCard 版 MDPro3，只需下载第三行的插件，但仍需保留 YGOPro 的 AI 文件。
 
-| 我玩的游戏 | v1.1.3 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
+| 我玩的游戏 | v1.1.4 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
 | --- | --- | --- | --- | --- |
-| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.3/YGOPro-DuelPractice-v1.1.3-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
-| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.3/YGOPro2-DuelPractice-v1.1.3-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
-| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.3/MDPro3-MyCard-DuelPractice-v1.1.3-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
+| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.4/YGOPro-DuelPractice-v1.1.4-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
+| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.4/YGOPro2-DuelPractice-v1.1.4-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
+| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.4/MDPro3-MyCard-DuelPractice-v1.1.4-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
 
-也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.3)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
+也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.4)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
 
 [安装前准备](#prepare) · [解压到哪里](#install) · [第一次练习](#practice) · [练习手坑](#ash) · [回退与存档](#steps) · [更新与排错](#help)
 
@@ -129,6 +129,33 @@ D:\Games\
 
 只能选择对应主卡组里实际存在的卡和数量。未发的卡留在卡组里，后攻的正常抽卡仍会发生。
 
+<a id="add-card"></a>
+### 对局中临时加卡
+
+**用「死者苏生」试一次**
+
+1. 等到主要阶段可以出牌，在练习面板点「临时加卡…」。
+2. 输入「死者苏生」或卡号 `83764718`，在左边选中卡片，右边可以核对卡图和效果。
+3. 左下角默认选「我方」。点「加入手牌」后，若墓地有合法目标且满足发动条件，就可以直接发动。也可以选择「对手」，给对手补一张手坑再接管操作。
+4. 按 ← 回到加卡前，按 → 恢复加卡后的局面。回退后换一张卡或换一个去处，会替换后续路线。想保留两条路线，请先点「保存此步」。
+
+**三个去处有什么区别**
+
+| 按钮 | 加入后的状态 |
+| --- | --- |
+| 加入手牌 | 直接多一张手牌，不触发抽卡或检索事件 |
+| 放到主卡组顶 | 放到最上面，原有顺序不变。后续照常受抽卡、洗牌等效果影响 |
+| 加入额外卡组 | 里侧加入融合、同调、超量或连接怪兽。仍需满足召唤条件 |
+
+可以从全卡库搜索，包括已安装的超先行卡和同人卡。每次加一张，保存在本局的独立步骤里，原始 `.ydk` 保持不变。「局面预览…」支持按卡名或卡号搜索加卡步骤。存档请用 v1.1.4 或更新版读取。
+
+按钮变灰时，等到轮到你选择或回退到已有的可操作步骤。加卡不会重开已经生成的选卡列表，需要改变检索或选对象的范围时，先回到发动前再加卡。暂停时加卡后请点「从这里继续」。
+
+### 关于录像
+
+- YGOPro2 和 MDPro3 继续使用 `.yrp3d` 录像，记录最终路线的加卡消息。
+- 经典版 YGOPro 的原生 `.yrp` 只记录玩家回答，无法表达中途加卡。最终路线包含加卡时，正常结束或投降后会自动在 `DuelPractice/saves` 生成「临时加卡_」开头的 `.ygostep`，请从练习面板点「读取存档」。没有加卡的路线仍按原流程保存录像。直接关闭窗口前请手动存档。
+
 <a id="ash"></a>
 ## 5. 让对手自己决定，还是亲手交灰流丽？
 
@@ -154,7 +181,7 @@ D:\Games\
 - **找某个场面**　点「局面预览…」，搜索卡名、卡号或阶段，也可以把范围切到「墓地」「连锁」或「本步变化」。单击一行先看双方手牌、场上、墓地、除外、额外卡组和 LP。双击该行才会跳转。已知步数也可以直接输入并点「跳转」。
 - **从这里继续**　跳转后会暂停。点此按钮才恢复操作。出现新的选择时，原路线后面的记录可能被覆盖。想留两个分支，请先存档，再把新路线另存为不同文件名。
 - **下次接着练**　点「保存此步」生成 `.ygostep`，默认保存在对应插件文件夹的 `saves` 里。重新启动面板后点「读取存档」。首次读档需要重建快照，长对局会多等一会儿。
-- **只想回看**　正常结束或投降后，按提示选择保存录像。直接关窗口不会触发结算。录像保留最终路线，放在游戏的 `replay` 文件夹。YGOPro2 和 MDPro3 使用 `.yrp3d`。YGOPro 使用 `.yrp`，双方起手张数不同时还要保留 `single` 里的配套 `DP_*.inc` 文件。
+- **只想回看**　正常结束或投降后，按提示选择保存录像。经典版含临时加卡的路线会自动保存为练习存档，详见[临时加卡](#add-card)。直接关窗口不会触发结算。录像保留最终路线，放在游戏的 `replay` 文件夹。YGOPro2 和 MDPro3 使用 `.yrp3d`。YGOPro 使用 `.yrp`，双方起手张数不同时还要保留 `single` 里的配套 `DP_*.inc` 文件。
 
 <a id="help"></a>
 ## 7. 更新与常见问题

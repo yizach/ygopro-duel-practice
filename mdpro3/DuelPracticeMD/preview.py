@@ -1,3 +1,4 @@
+import additions
 """The step browser only reads descriptions. Jumping is a separate, explicit action."""
 
 from board import chain_text, decision
@@ -148,6 +149,11 @@ def entry(session, n, board, previous, choices, show_hand=False, show_hidden=Fal
         return name(code)
 
     delta = changes(board, previous, changed_name)
+    added = additions.label(session, n)
+    if added:
+        title = f"第 {n} 步    {turn}回合 {len(turns)}    {phase}    {added}"
+        delta = [added]
+        changed_codes.add(additions.edit_at(session, n)[2])
     if previous and (
         previous.phase != board.phase or len(turns) != len(session.snapshots[n - 1][4])
     ):

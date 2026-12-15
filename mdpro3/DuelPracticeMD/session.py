@@ -6,6 +6,7 @@ import subprocess
 import time
 from pathlib import Path
 
+import additions
 from board import ChainState, active_links, describe, field_links
 from clientdir import prepare_bot, client_directory, table_window
 from engine import HERE
@@ -78,7 +79,13 @@ def validate(doc, engine, bots):
         len(d) != 2 or split_deck(d[0] + d[1], engine) != d for d in doc["decks"]
     ):
         raise ValueError("存档卡组损坏。")
-    for who, digest, answer in doc["actions"]:
+    point_offsets = {pt[0] for pt in doc["points"]}
+    for index, (who, digest, answer) in enumerate(doc["actions"]):
+        if isinstance(answer, list):
+            additions.validate_edit(engine, answer)
+            if who not in (0, 1) or index not in point_offsets or index + 1 not in point_offsets:
+                raise ValueError("加卡操作缺少前后步骤。")
+            continue
         if who not in (0, 1) or len(digest) != 64 or not 1 <= len(bytes.fromhex(answer)) <= 256:
             raise ValueError("操作记录损坏。")
     initial = doc.get("initial_counts", [5, 5])
@@ -548,18 +555,21 @@ class Session:
                 t.cancel()
             await asyncio.gather(play, leave, return_exceptions=True)
 
-    async def cached(self, step, auto=False, delegate=False, preview=False):
+    async def cached(self, step, auto=False, delegate=False, preview=False, edit=None):
         self.offset = self.doc["points"][step][0]
         try:
-            await self._cached(step, auto, delegate, preview)
+            await self._cached(step, auto, delegate, preview, edit)
         except Surrender:
             await self.finish(self.offset, conceded=True)
 
-    async def _cached(self, step, auto=False, delegate=False, preview=False):
+    async def _cached(self, step, auto=False, delegate=False, preview=False, edit=None):
         human = self.doc["human"]
         image, actor, prompt, digest, turns, hints, events = self.snapshots[step]
         self.engine.restore(image)
         await self.bot_sync(113, step)
+        if edit is not None:
+            step = await additions.insert(self, step, edit)
+            image, actor, prompt, digest, turns, hints, events = self.snapshots[step]
         ui = self.peers[human]
         if not ui.proc or ui.proc.poll() is not None or ui.reader.at_eof():
             ui.close()
@@ -755,6 +765,13 @@ class Session:
                     tuple(self.hints),
                     tuple(self.events),
                 )
+                while loading and step < load_end and known and isinstance(doc["actions"][offset][2], list):
+                    step = await additions.insert(self, step, doc["actions"][offset][2], loading=True)
+                    offset += 1
+                    image, actor, prompt, digest = self.snapshots[step][:4]
+                    known = offset < len(doc["actions"])
+                    if known and doc["actions"][offset][:2] != [actor, digest]:
+                        raise ValueError("存档中加卡后的操作未能复现。")
                 if load_end == step:
                     return
                 if actor == 2 and loading:
@@ -789,7 +806,7 @@ class Session:
             else:
                 answer = self.bot_answer(prompt)
                 data = await answer if loading else await self.interruptible(answer)
-                if known and offset not in doc.get("manual", []):
+                if known and offset not in doc.get("manual", []) and isinstance(doc["actions"][offset][2], str):
                     data = bytes.fromhex(doc["actions"][offset][2])
             if prompt[0] in (14, 15, 18, 20, 23, 24, 26):
                 self.hints[actor] = None

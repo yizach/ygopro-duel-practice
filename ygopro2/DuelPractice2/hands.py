@@ -286,3 +286,121 @@ class HandPicker(tk.Toplevel):
             self.selected.copy(), self.exact.get(), max(len(self.selected), int(self.total.get()))
         )
         self.destroy()
+
+class AddCard(tk.Toplevel):
+    """Search the installed card pool, independently of both starting decks."""
+    photo = HandPicker.photo
+
+    def __init__(self, panel):
+        super().__init__(panel.root)
+        self.panel, self.engine = panel, panel.engine
+        self.session, self.step = panel.session, panel.last
+        self.photos = {}
+        self.title("临时加卡 · 第 %d 步" % self.step)
+        self.transient(panel.root)
+        self.resizable(False, False)
+        box = ttk.Frame(self, padding=14)
+        box.pack()
+        left = ttk.Frame(box)
+        left.grid(row=0, column=0, sticky="ns")
+        ttk.Label(left, text="搜索全部卡片", font=("Microsoft YaHei UI", 11, "bold")).pack(anchor="w")
+        search = ttk.Frame(left)
+        search.pack(fill="x", pady=7)
+        self.query = tk.StringVar()
+        entry = ttk.Entry(search, textvariable=self.query, width=26)
+        entry.pack(side="left", fill="x", expand=True)
+        ttk.Button(search, text="清空", width=5, command=lambda: self.query.set("")).pack(side="left", padx=(6, 0))
+        self.found = ttk.Label(left)
+        self.found.pack(anchor="w", pady=(0, 5))
+        results = ttk.Frame(left)
+        results.pack(fill="both", expand=True)
+        self.listing = tk.Listbox(results, width=39, height=13, exportselection=False,
+                                  activestyle="none", font=("Microsoft YaHei UI", 10))
+        scroll = ttk.Scrollbar(results, command=self.listing.yview)
+        scroll.pack(side="right", fill="y")
+        self.listing.configure(yscrollcommand=scroll.set)
+        self.listing.pack(fill="both", expand=True)
+        self.listing.bind("<<ListboxSelect>>", self.show)
+        right = ttk.Frame(box, width=260, height=370)
+        right.grid(row=0, column=1, padx=(14, 0), sticky="ns")
+        right.pack_propagate(False)
+        self.art = tk.Label(right, bg="#eef1f5", fg="#456078")
+        self.art.pack(fill="x")
+        self.name = ttk.Label(right, wraplength=258, font=("Microsoft YaHei UI", 10, "bold"))
+        self.name.pack(anchor="w", pady=5)
+        self.text = tk.Text(right, wrap="char", relief="flat", width=27, height=6)
+        self.text.pack(fill="both", expand=True)
+        bar = ttk.Frame(box)
+        bar.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(13, 7))
+        self.side = ttk.Combobox(bar, values=["我方", "对手"], width=6, state="readonly")
+        self.side.current(0)
+        self.side.pack(side="left")
+        self.buttons = {}
+        for zone, title in [(2, "加入手牌"), (1, "放到主卡组顶"), (64, "加入额外卡组")]:
+            btn = ttk.Button(bar, text=title, command=lambda loc=zone: self.commit(loc))
+            btn.pack(side="left", fill="x", expand=True, padx=(7, 0))
+            self.buttons[zone] = btn
+        self.tip = ttk.Label(box, foreground="#215b80")
+        self.tip.grid(row=2, column=0, columnspan=2, sticky="w")
+        def normalize(s):
+            return s.casefold().replace(" ", "").replace("皮纳", "皮呐")
+
+        self.pool = [(c, normalize(self.engine.names[c]), f"{c:08d}")
+                     for c in self.engine.cards if c not in self.engine.tokens and c > 0]
+
+        def filter_cards(*_):
+            q = normalize(self.query.get().strip())
+            self.matches = [c for c, name, number in self.pool if q in name or q in number]
+            if q:
+                self.matches.sort(key=lambda c: (q not in (str(c), f"{c:08d}", normalize(self.engine.names[c])),
+                                                  len(self.engine.names[c])))
+            self.found.configure(text=f"卡名或卡号 · {len(self.matches)} 张" if q else "输入卡名或卡号，如「死者苏生」")
+            self.listing.delete(0, "end")
+            if self.matches:
+                self.listing.insert("end", *(f"{c:08d}   {self.engine.names[c]}" for c in self.matches))
+                self.listing.selection_set(0)
+                self.listing.yview_moveto(0)
+            self.show()
+
+        self.query.trace_add("write", filter_cards)
+        self.bind("<Escape>", lambda _: self.destroy())
+        entry.bind("<Down>", lambda _: self.listing.focus_set())
+        filter_cards()
+        self.update_idletasks()
+        self.geometry(f"+{max(0,(self.winfo_screenwidth()-self.winfo_reqwidth())//2)}"
+                      f"+{max(0,(self.winfo_screenheight()-self.winfo_reqheight())//2)}")
+        self.grab_set()
+        entry.focus_set()
+
+    def show(self, *_):
+        idx = self.listing.curselection()
+        code = self.matches[idx[0]] if idx else None
+        self.code = code
+        photo = self.photo(code, 193) if code else ""
+        self.art.config(image=photo, text="暂无卡图" if code and not photo else "")
+        self.name.config(text=self.engine.names[code] if code else "没有匹配的卡片")
+        self.text.config(state="normal")
+        self.text.delete("1.0", "end")
+        self.text.insert("end", self.engine.details.get(code, ""))
+        self.text.config(state="disabled")
+        for zone, btn in self.buttons.items():
+            ok = code and (zone == 64) == (code in self.engine.extra)
+            btn.configure(state="normal" if ok else "disabled")
+        self.tip.config(text="仅修改本局，← 可撤回。加卡会替换当前步骤之后的路线。"
+                        if self.step < len(self.session.doc["points"]) - 1
+                        else "仅修改本局，← 可撤回。不会触发抽卡或检索效果，也不会修改原卡组。")
+
+    def commit(self, zone):
+        p = self.panel
+        if (not self.code or self.session is not p.session or self.step != p.last
+                or not self.session.ready or self.session.live_actor not in (0, 1)):
+            self.tip.config(text="局面已经改变，请关闭窗口后重新选择。")
+            return
+        side = self.side.current()
+        state = self.session.boards[self.step].sides[side]
+        if {1: state.deck, 2: len(state.hand), 64: len(state.extra)}[zone] >= 100:
+            self.tip.config(text="该区域已达到练习上限 100 张。")
+            return
+        edit = [self.session.doc["human"] ^ side, zone, self.code]
+        self.destroy()
+        p.goto(self.step, auto=not self.session.paused, preview=p.previewing(), edit=edit)
