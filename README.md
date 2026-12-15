@@ -2,19 +2,19 @@
 
 在本机练习单卡展开、比较不同路线，或亲自决定对手什么时候交手坑。可以随时回到已记录的选择点，查看双方局面，再换一种打法。仅用于练习面板创建的本机人机对局。
 
-**v1.1.4 支持对局中临时加卡。** [详细更新日志](CHANGELOG.md) · [临时加卡](#add-card) · [同人卡安装与制卡说明](#custom)
+**v1.1.5 修复了 YGOPro2 和 MDPro3 临时加卡后的录像显示。** [详细更新日志](CHANGELOG.md) · [临时加卡](#add-card) · [同人卡安装与制卡说明](#custom)
 
 ## 1. 下载适合自己游戏的插件
 
 **先看你平时打开的游戏主程序叫什么，再下载对应的一行。** 三个包各自独立。如果只玩 MyCard 版 MDPro3，只需下载第三行的插件，但仍需保留 YGOPro 的 AI 文件。
 
-| 我玩的游戏 | v1.1.4 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
+| 我玩的游戏 | v1.1.5 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
 | --- | --- | --- | --- | --- |
-| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.4/YGOPro-DuelPractice-v1.1.4-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
-| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.4/YGOPro2-DuelPractice-v1.1.4-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
-| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.4/MDPro3-MyCard-DuelPractice-v1.1.4-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
+| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.5/YGOPro-DuelPractice-v1.1.5-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
+| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.5/YGOPro2-DuelPractice-v1.1.5-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
+| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.5/MDPro3-MyCard-DuelPractice-v1.1.5-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
 
-也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.4)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
+也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.5)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
 
 [安装前准备](#prepare) · [解压到哪里](#install) · [第一次练习](#practice) · [练习手坑](#ash) · [回退与存档](#steps) · [更新与排错](#help)
 
@@ -152,6 +152,8 @@ D:\Games\
 按钮变灰时，等到轮到你选择或回退到已有的可操作步骤。加卡不会重开已经生成的选卡列表，需要改变检索或选对象的范围时，先回到发动前再加卡。暂停时加卡后请点「从这里继续」。
 
 ### 关于录像
+
+YGOPro2 和 MDPro3 从 v1.1.5 开始修复了临时加卡后回放出现卡背、未知卡图的问题。更新不会改写旧录像。若有原练习存档，可在新版读取，跳到要保留的步骤后结束对局并重新保存录像。
 
 - YGOPro2 和 MDPro3 继续使用 `.yrp3d` 录像，记录最终路线的加卡消息。
 - 经典版 YGOPro 的原生 `.yrp` 只记录玩家回答，无法表达中途加卡。最终路线包含加卡时，正常结束或投降后会自动在 `DuelPractice/saves` 生成「临时加卡_」开头的 `.ygostep`，请从练习面板点「读取存档」。没有加卡的路线仍按原流程保存录像。直接关闭窗口前请手动存档。

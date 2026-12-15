@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 NATIVE = ROOT / 'native'
 DIST = ROOT / 'dist'
 CSC = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-VERSION = 'v1.1.4'
+VERSION = 'v1.1.5'
 MODULES = ('additions', 'board', 'clientdir', 'engine', 'hands', 'navigation', 'panel', 'perspective',
            'preview', 'recording', 'session', 'prerelease')
 

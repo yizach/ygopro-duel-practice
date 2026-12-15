@@ -83,8 +83,8 @@ async def insert(session, step, edit, loading=False):
         doc["actions"].append(action)
         doc["points"].append(point)
     if hasattr(session, "frames"):
-        from recording import frame
-        session.frames.append(frame(move(human)))
+        from recording import addition_frame
+        session.frames.append(addition_frame(move(human)))
     session.offset = offset + 1
     session.boards[step + 1] = board
     session.snapshots[step + 1] = image, actor, prompt, key, turns, hints, events

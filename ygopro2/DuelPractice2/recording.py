@@ -21,6 +21,20 @@ def frame(msg):
     return struct.pack("<BI", msg[0], len(msg) - 1) + msg[1:]
 
 
+def addition_frame(move):
+    """Keep a synthetic move and its zone update at one action offset."""
+    block = frame(move)
+    _, code, _, seat, zone, seq, pos, _ = struct.unpack("<BII4BI", move)
+    if zone in (2, 64):
+        # Unity reads ahead for matching QUERY_CODE | QUERY_POSITION data.
+        # Without it, a later empty hand update can be read as this card.
+        # Skip unchanged slots and retain the viewer's masked opponent ID.
+        skip = struct.pack("<I", 4) * seq
+        card = struct.pack("<III4B", 16, 3, code, seat, zone, seq, pos)
+        block += frame(bytes((6, seat, zone)) + skip + card)
+    return block
+
+
 def save_replay(folder, title, doc, start, frames, end, winner):
     # Never use the practice client's own movie log: it includes old branches
     # and camera changes. Only serialize the committed game packets.
