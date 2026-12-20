@@ -1,5 +1,4 @@
 import asyncio
-import re
 import secrets
 import struct
 import subprocess
@@ -8,7 +7,8 @@ from pathlib import Path
 
 import additions
 from board import ChainState, active_links, describe, field_links
-from clientdir import prepare_bot, client_directory, table_window
+from windbot import prepare_bot
+from clientdir import client_directory, table_window
 from engine import HERE
 from prerelease import MissingCards
 from recording import names_packet, frame, save_replay
@@ -16,16 +16,6 @@ from recording import names_packet, frame, save_replay
 from perspective import mirror, mirror_answer
 
 HOST = struct.pack("<IBBBBB3xiBBH", 0, 2, 0, 5, 1, 0, 8000, 5, 1, 0)
-
-
-def bot_list(game):
-    entries = {}
-    for block in (game.parent / "ygopro/bot.conf").read_text(encoding="utf-8-sig").split("\n!")[1:]:
-        name, command, *_ = block.splitlines()
-        m = re.search(r"(?:^| )Deck=(?:'([^']+)'|([\w-]+))(?: |$)", command)
-        if m:
-            entries[name.strip()] = m[1] or m[2]
-    return entries
 
 
 def player_deck(path, engine):
@@ -256,7 +246,7 @@ class Session:
         human = self.doc["human"]
         ai = 1 - human
         ui, bot = self.peers[human], self.peers[ai]
-        prepare_bot(self.engine.game)
+        prepare_bot(self.engine.windbot, HERE)
         async with asyncio.TaskGroup() as jobs:
             connect = None
             if self.starting is None and not self.reset_window:
@@ -295,7 +285,6 @@ class Session:
         doc, e = self.doc, self.engine
         human = doc["human"]
         ai = 1 - human
-        game = e.game
         bot_id = doc["bot"]
         extra_args = []
         if bot_id == "Lucky":
@@ -309,7 +298,7 @@ class Session:
                 str(e.release.database),
                 *extra_args,
             ],
-            game.parent / "ygopro/WindBot",
+            e.windbot,
         )
         self.lobby(bot, ai)
         deckdata = await asyncio.wait_for(bot.receive(2), 20)

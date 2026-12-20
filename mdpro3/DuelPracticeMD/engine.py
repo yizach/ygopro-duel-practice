@@ -16,8 +16,9 @@ EMPTY = bytes(80)
 
 
 class Engine:
-    def __init__(self, game):
+    def __init__(self, game, windbot):
         self.game = game
+        self.windbot = windbot
         self.cards = {}
         self.names = {}
         self.details = {}

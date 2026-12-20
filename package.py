@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 NATIVE = ROOT / 'native'
 DIST = ROOT / 'dist'
 CSC = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-VERSION = 'v1.1.5'
+VERSION = 'v1.1.6'
 MODULES = ('additions', 'board', 'clientdir', 'engine', 'hands', 'navigation', 'panel', 'perspective',
            'preview', 'recording', 'session', 'prerelease')
 
@@ -47,6 +47,7 @@ def package(suffix, stage, args):
                   NATIVE / 'plugin/practice.dll', stage / 'native-source.zip'])
     source_archive(stage / 'native-source.zip', edition)
     if suffix in ('2', 'MD'):
+        files.append(plugin / 'windbot.py')
         references = [args.cecil]
         if suffix == '2':
             references.append(args.ygopro2 / 'YGOPro2_Data/Managed/UnityEngine.CoreModule.dll')

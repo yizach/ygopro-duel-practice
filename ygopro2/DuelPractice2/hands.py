@@ -13,7 +13,7 @@ except ImportError:
 
 def bot_deck(bot, engine):
     files = json.loads((HERE / "botdecks.json").read_text(encoding="utf-8-sig"))
-    path = engine.game.parent / "ygopro/WindBot/Decks" / (files[bot] + ".ydk")
+    path = engine.windbot / "Decks" / (files[bot] + ".ydk")
     if not path.is_file():
         raise ValueError(f"当前 WindBot 没有安装 {path.name}，请选择其他 AI。")
     return player_deck(path, engine)

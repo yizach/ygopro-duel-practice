@@ -1,9 +1,11 @@
-﻿YGOPro2 人机决斗练习  v1.1.5  |  Windows 64 位
+﻿YGOPro2 人机决斗练习  v1.1.6  |  Windows 64 位
 
 第一次安装
 1. 先启动一次原版游戏，确认能用自己的卡组，然后退出游戏。
-2. 在资源管理器中打开含 YGOPro2.exe 的文件夹。还需要同一上级目录里的 ygopro 文件夹，里面要有 bot.conf、WindBot 和配套卡组。
-   例如游戏在 D:\Games\ygopro2\YGOPro2.exe，AI 就应在 D:\Games\ygopro\WindBot\WindBot.exe。
+2. 在资源管理器中打开含 YGOPro2.exe 的文件夹。准备好原版 YGOPro 的 bot.conf 和完整的 WindBot 文件夹，两者应并排放置。
+   插件检查顺序为上次手选的位置、与游戏文件夹同级的 ygopro、游戏主程序所在目录。
+   找不到时点「确定」，选择可信的原版游戏目录（例如 D:\MyCardLibrary\ygopro），无需移动游戏。
+   请保留 WindBot\WindBot.exe、WindBot\x64\sqlite3.dll、WindBot\Decks 下的卡组和其余配套文件。
 3. 安装带 Tcl/Tk 的 64 位 Python 3.11 至 3.14 和 .NET Framework 4.x。
    Python 下载页 https://www.python.org/downloads/windows/
    如需选牌卡图，可在命令提示符运行 python -m pip install Pillow

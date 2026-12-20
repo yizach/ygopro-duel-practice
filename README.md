@@ -2,19 +2,19 @@
 
 在本机练习单卡展开、比较不同路线，或亲自决定对手什么时候交手坑。可以随时回到已记录的选择点，查看双方局面，再换一种打法。仅用于练习面板创建的本机人机对局。
 
-**v1.1.5 修复了 YGOPro2 和 MDPro3 临时加卡后的录像显示。** [详细更新日志](CHANGELOG.md) · [临时加卡](#add-card) · [同人卡安装与制卡说明](#custom)
+**v1.1.6 允许 YGOPro2 和 MDPro3 手选 WindBot 安装位置，无需移动游戏。** [详细更新日志](CHANGELOG.md) · [临时加卡](#add-card) · [同人卡安装与制卡说明](#custom)
 
 ## 1. 下载适合自己游戏的插件
 
 **先看你平时打开的游戏主程序叫什么，再下载对应的一行。** 三个包各自独立。如果只玩 MyCard 版 MDPro3，只需下载第三行的插件，但仍需保留 YGOPro 的 AI 文件。
 
-| 我玩的游戏 | v1.1.5 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
+| 我玩的游戏 | v1.1.6 直接下载 | 游戏主程序 | 插件文件夹 | 详细用法 |
 | --- | --- | --- | --- | --- |
-| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.5/YGOPro-DuelPractice-v1.1.5-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
-| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.5/YGOPro2-DuelPractice-v1.1.5-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
-| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.5/MDPro3-MyCard-DuelPractice-v1.1.5-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
+| YGOPro | [下载 YGOPro 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.6/YGOPro-DuelPractice-v1.1.6-win64.zip) | `ygopro.exe` | `DuelPractice` | [操作说明](ygopro/DuelPractice/使用说明.txt) |
+| YGOPro2 | [下载 YGOPro2 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.6/YGOPro2-DuelPractice-v1.1.6-win64.zip) | `YGOPro2.exe` | `DuelPractice2` | [操作说明](ygopro2/DuelPractice2/使用说明.txt) |
+| MDPro3（MyCard 版） | [下载 MDPro3-MyCard 插件](https://github.com/yizach/ygopro-duel-practice/releases/download/v1.1.6/MDPro3-MyCard-DuelPractice-v1.1.6-win64.zip) | `MDPro3.exe` | `DuelPracticeMD` | [操作说明](mdpro3/DuelPracticeMD/使用说明.txt) |
 
-也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.5)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
+也可以打开 [发布页](https://github.com/yizach/ygopro-duel-practice/releases/tag/v1.1.6)，展开页面下方的 **Assets**，选择文件名以 `-win64.zip` 结尾的对应版本。`Source code` 和绿色的 **Code → Download ZIP** 提供源码，里面没有编译好的启动器。`SHA256SUMS.txt` 用于核对文件，普通安装可以跳过。
 
 [安装前准备](#prepare) · [解压到哪里](#install) · [第一次练习](#practice) · [练习手坑](#ash) · [回退与存档](#steps) · [更新与排错](#help)
 
@@ -22,7 +22,7 @@
 ## 2. 安装前准备
 
 1. **先准备游戏。** 使用 64 位 Windows。插件包不含游戏、卡库、卡组或 AI。先启动一次原版游戏，确认能打开卡组编辑器，保存至少一个卡组，再退出游戏。
-2. **确认有 WindBot。** 在 `ygopro` 文件夹里查找 `bot.conf` 和 `WindBot\WindBot.exe`，保留配套卡组。使用 YGOPro2 或 MDPro3 时，`ygopro` 要和所用客户端放在同一层。缺少时请先通过 MyCard 安装带 WindBot 的 YGOPro。
+2. **确认有 WindBot。** 在 `ygopro` 文件夹里查找 `bot.conf` 和 `WindBot\WindBot.exe`，保留配套卡组。YGOPro2 和 MDPro3 也可以在首次启动时选择原版 YGOPro 文件夹。缺少时请先通过 MyCard 安装带 WindBot 的 YGOPro。
 3. **安装运行环境。** 需要 .NET Framework 4.x 和带 Tcl/Tk 的 64 位 Python 3.11 至 3.14。还没装 Python 时，可从 [Python 官方 Windows 下载页](https://www.python.org/downloads/windows/) 选择这个范围内的 **Windows installer (64-bit)**。保留 Tcl/Tk 和 pip 组件，安装器如有 **Add python.exe to PATH** 选项，建议勾选。
 4. **想在自选起手时看卡图**，按 `Win + R`，输入 `cmd`，回车，在黑色窗口里执行 `python -m pip install Pillow`。没有 Pillow 仍可按卡名或卡号选牌。图片来自本机游戏资源。
 
@@ -44,7 +44,7 @@ python -c "import sys,struct,tkinter; print(sys.version.split()[0], struct.calcs
 
 1. 找到游戏安装目录。桌面有游戏快捷方式时，可以右键选择「打开文件所在的位置」。如果只看到 MyCard 启动器，请继续找到具体游戏的文件夹。
 2. 右键下载的 ZIP，选择「全部解压」。进入解压后的文件夹，找到 **`人机决斗练习.exe` 和旁边的整个插件文件夹**。两项一起复制到游戏主程序所在的位置。不要隔着压缩包运行，也不要只复制一个 EXE。
-3. 对照下图检查层级。以 `D:\Games` 为例，盘符和上级目录可以不同。只装自己用的客户端即可，第二、第三种都需要图中的 `ygopro` 目录提供 AI。
+3. 对照下图检查层级。以 `D:\Games` 为例，盘符和上级目录可以不同。下图为三个客户端共用一套 AI 的布局，其他安装位置见下方说明。
 
 ```text
 D:\Games\
@@ -69,6 +69,12 @@ D:\Games\
 ```
 
 4. **双击游戏目录中的 `人机决斗练习.exe`。** 如果看见「我的卡组」「AI 对手」「先后手」，就已打开练习面板。以后练习都从这里进。三个启动器同名，请分别放进各自的游戏目录。
+
+### YGOPro2 和 MDPro3 的 AI 放在哪里？
+
+- **原版 YGOPro 装在别处**　直接启动练习。如果提示找不到完整的 AI，点「确定」，选含 `bot.conf` 和 `WindBot` 的原版游戏文件夹，例如 `D:\MyCardLibrary\ygopro`。只选择自己信任的安装目录，无需搬文件或手动创建目录联接。
+- **已把 AI 放在游戏里**　请确认 `bot.conf` 和整个 `WindBot` 文件夹与 `YGOPro2.exe` 或 `MDPro3.exe` 并排放置。单独复制 `WindBot.exe` 无法运行。请保留 `WindBot\x64\sqlite3.dll`、`WindBot\Decks` 下的卡组及其余配套文件。
+- **查找顺序**　先检查上次手选的位置，再检查与客户端文件夹同级的 `ygopro`，最后检查客户端自身目录。缺文件时会继续查找。要清除手选记录，关闭插件后只删除 `DuelPractice2` 或 `DuelPracticeMD` 内的 `windbot-path.txt`。
 
 > **MDPro3 用户**　当前适配 MyCard 版，使用 `Data\locales\zh-CN\cards.cdb` 中文卡库。打开面板时会在后台加载牌桌，这时就能选卡组和起手。首次启动或机械硬盘读取资源时可能需要多等一会儿。结算并选择是否保存录像后会回到面板，下一局可复用牌桌。关闭面板才会退出后台牌桌。
 
@@ -195,7 +201,7 @@ YGOPro2 和 MDPro3 从 v1.1.5 开始修复了临时加卡后回放出现卡背�
 | 下载后找不到启动器 | 检查下载的是带 `win64.zip` 的安装包，进入解压后的文件夹查看 |
 | 提示请把插件解压到游戏目录 | 检查游戏 EXE 和练习 EXE 是否并排放置，插件文件夹内能否直接看到 `panel.py` |
 | 提示缺少 Python 或双击没反应 | 按第 2 节检查位数与 Tk。可在插件文件夹地址栏输入 `cmd` 并回车，再运行 `python -X utf8 panel.py` 查看详细提示 |
-| 找不到 AI 或 WindBot | 检查 `ygopro\bot.conf` 和 `ygopro\WindBot\WindBot.exe`。有两个客户端时，按第 3 节核对上级目录 |
+| 找不到 AI 或 WindBot | 检查 `ygopro\bot.conf` 和 `ygopro\WindBot\WindBot.exe`。YGOPro2 和 MDPro3 可按第 3 节直接选择原版游戏文件夹 |
 | 我的卡组列表为空 | 在对应游戏里保存一副卡组，检查 `deck` 目录下有 `.ydk` 文件，再重新打开面板 |
 | 选牌只能看到卡名 | 检查本机卡图资源和 Pillow。暂时没有图片时仍能按卡名或卡号选择 |
 | 回退按钮暂时不可用 | 等 AI 操作或结算完成，出现下一个可以选择的时点。请使用练习面板上的按钮 |

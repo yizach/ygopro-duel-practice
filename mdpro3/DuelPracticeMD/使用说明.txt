@@ -69,7 +69,7 @@ MDPro3（MyCard 版）人机决斗练习
 
 安装与依赖
 
-适用 MyCard 安装的 Windows x64 版 MDPro3。解压到含 MDPro3.exe 的 mdpro3 文件夹。在同级的 ygopro 文件夹保留 WindBot、配套卡组和 bot.conf，练习使用该版本的 WindBot 保存与恢复 AI 状态。需要 .NET Framework 4.x 和带 Tk 的 64 位 Python 3.11～3.14，卡图浏览使用 Pillow。插件使用 Data\locales\zh-CN 下的中文卡库，按 Data\idChangelog.jsonp 识别旧卡号。首次启动练习会在 DuelPracticeMD 下生成独立牌桌，读取本机的 MDPro3 客户端、卡组、图像、卡库和脚本。请使用根目录的入口启动。练习使用的程序集副本位于 DuelPracticeMD\table。
+适用 MyCard 安装的 Windows x64 版 MDPro3。解压到含 MDPro3.exe 的 mdpro3 文件夹。请将 bot.conf 和完整的 WindBot 文件夹并排保留在原版 ygopro 或当前游戏目录。插件依次检查上次手选的位置、与游戏文件夹同级的 ygopro、当前游戏目录。找不到时，点「确定」选择可信的原版 ygopro 文件夹。要重置手选位置，关闭面板后只删除 DuelPracticeMD 中的 windbot-path.txt。需要 .NET Framework 4.x 和带 Tk 的 64 位 Python 3.11～3.14，卡图浏览使用 Pillow。插件使用 Data\locales\zh-CN 下的中文卡库，按 Data\idChangelog.jsonp 识别旧卡号。首次启动练习会在 DuelPracticeMD 下生成独立牌桌，读取本机的 MDPro3 客户端、卡组、图像、卡库和脚本。请使用根目录的入口启动。练习使用的程序集副本位于 DuelPracticeMD\table。
 
 本版按当前安装的 Windows x64 Unity 客户端适配。客户端升级时会重新生成练习用的程序集副本，若新版改变接口可能需要更新插件。仅适用于从面板启动的本机练习。
 

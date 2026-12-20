@@ -14,7 +14,8 @@ from board import chain_text, decision
 from prerelease import MissingCards, show_missing
 from preview import Browser
 from hands import AddCard, HandPicker, bot_deck
-from session import Session, bot_list, new_game, player_deck, validate
+from windbot import select_install
+from session import Session, new_game, player_deck, validate
 
 GAME = HERE.parent
 SAVES = HERE / "saves"
@@ -68,9 +69,12 @@ class Panel:
     def __init__(self, root):
         self.root = root
         self.step_keys = StepKeys()
-        if not (GAME.parent / "ygopro/WindBot/WindBot.exe").exists():
-            raise FileNotFoundError("未找到同级 ygopro 文件夹内的 WindBot，请保留原版 YGOPro。")
-        self.engine = Engine(GAME)
+        install = select_install(root, GAME, HERE)
+        if install is None:
+            root.destroy()
+            raise SystemExit
+        windbot, self.bots = install
+        self.engine = Engine(GAME, windbot)
         skipped = self.engine.release.skipped
         if skipped:
             messagebox.showwarning(
@@ -79,7 +83,6 @@ class Panel:
                 + "\n".join(skipped[:8]) + (f"\n共 {len(skipped)} 个文件" if len(skipped) > 8 else ""),
                 parent=root,
             )
-        self.bots = bot_list(GAME)
         self.loop = asyncio.new_event_loop()
         self.task = self.session = self.doc = None
         self.browser = None
@@ -564,7 +567,7 @@ class Panel:
 
     def load(self):
         SAVES.mkdir(exist_ok=True)
-        old = GAME.parent / "ygopro/DuelPractice/saves"
+        old = self.engine.windbot.parent / "DuelPractice/saves"
         start = SAVES if any(SAVES.glob("*.ygostep")) or not old.is_dir() else old
         path = filedialog.askopenfilename(
             title="读取练习存档", initialdir=start, filetypes=[("练习存档", "*.ygostep")]
